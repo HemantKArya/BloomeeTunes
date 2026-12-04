@@ -1,9 +1,9 @@
 name: Bloomee
-description: An Open source Free Music Player.
+description: A Cross-Platform Music Player. Bloomee is a music player that supports local music playback, online music streaming, and more. It is designed to be fast, lightweight, and easy to use.
 
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
-version: 3.1.0+0
+version: 3.1.3+0
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -28,7 +28,6 @@ dependencies:
   convert: ^3.1.1
   html: ^0.15.6
   google_nav_bar: ^5.0.6
-  carousel_slider: ^5.1.1
   palette_generator: ^0.3.3+2
   rxdart: ^0.28.0
   go_router: ^16.2.4
@@ -40,11 +39,11 @@ dependencies:
     version: ^3.4.1
 
   path_provider: ^2.1.0
+  ffi: ^2.1.0
   path: ^1.9.0
   modal_bottom_sheet: ^3.0.0
   html_unescape: ^2.0.0
   marquee: ^2.2.3
-  string_similarity: ^2.0.0
   package_info_plus: ^9.0.1
   url_launcher: ^6.3.2
   badges: ^3.1.2
@@ -53,13 +52,11 @@ dependencies:
   connectivity_plus: ^7.0.0
   share_plus: ^12.0.2
   file_picker: ^10.3.3
-  fuzzywuzzy: ^1.2.0
   numberpicker: ^2.1.2
   permission_handler: ^12.0.1
   responsive_framework: ^1.5.1
   scrollable_positioned_list: ^0.3.8
   crypto: ^3.0.5
-  dart_discord_rpc: ^0.0.2
   mime: ^2.0.0
   photo_manager: ^3.9.0
 
@@ -70,17 +67,17 @@ dependencies:
   media_kit: ^1.2.6 
   media_kit_libs_audio: ^1.0.7 
   audio_service_mpris: ^0.2.0
-  audio_service_win: ^0.0.2
+  audio_service_win: ^0.1.0
   rust_lib_Bloomee:
     path: rust_builder
   flutter_rust_bridge: 2.12.0
   freezed_annotation: ^3.1.0
   async: ^2.12.0
+  window_manager: 0.5.2
+  tray_manager: 0.5.3
 
   
 
-dependency_overrides:
-  ffi: ^1.1.2  # Override to make dart_discord_rpc work
 
 
 dev_dependencies:
@@ -96,6 +93,7 @@ dev_dependencies:
   integration_test:
     sdk: flutter
   freezed: ^3.2.3
+  msix: ^3.18.0
   
 
 flutter_launcher_icons:
@@ -124,6 +122,8 @@ flutter:
     - assets/icons/bloomee_new_logo_c.png
     - assets/icons/lazy_loading.png
     - assets/icons/BloomeeLogoFG.png
+    - assets/icons/BloomeeLogo4.png
+    - assets/tray/
     
   fonts:
     - family: Unageo
@@ -187,3 +187,19 @@ flutter:
       fonts:
         - asset: assets/fonts/fontawesome-free-6.4.0-desktop/otfs/Font Awesome 6 Free-Solid-900.otf
 
+
+# Microsoft Store package (MSIX). Build with: dart run msix:create
+# Identity values come from Partner Center > Product identity; the version is
+# taken from `version:` above as MAJOR.MINOR.PATCH.0 (the Store requires the
+# fourth part to be 0).
+msix_config:
+  display_name: Bloomee
+  publisher_display_name: BloomeeX
+  identity_name: BloomeeX.BloomeeTunes
+  publisher: CN=D8C27799-3849-4699-88A1-CF0F0D632062
+  logo_path: assets/icons/bloomee_new_logo_c.png
+  capabilities: internetClient
+  languages: en-us, de-de, es-es, fr-fr, hi-in, ja-jp, ko-kr, pt-br, tr-tr, zh-cn
+  architecture: x64
+  # The Store re-signs the package, so no certificate is needed here.
+  store: true

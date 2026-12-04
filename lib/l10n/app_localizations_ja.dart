@@ -222,12 +222,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsPluginsSubtitle => 'プラグインのインストールと管理';
 
   @override
-  String get settingsUpdates => 'アップデート';
-
-  @override
-  String get settingsUpdatesSubtitle => '新着情報の確認';
-
-  @override
   String get settingsDownloads => 'ダウンロード';
 
   @override
@@ -853,9 +847,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get notificationsTitle => '通知';
-
-  @override
-  String get notificationsEmpty => '通知はありません';
 
   @override
   String get recentsTitle => '最近の履歴';
@@ -1965,4 +1956,374 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get eqPresetCustom => 'カスタム';
+
+  @override
+  String get lastfmStatusSection => 'スクロブルの状態';
+
+  @override
+  String get lastfmStatusSynced => 'すべて同期済み';
+
+  @override
+  String get lastfmStatusSending => '送信中…';
+
+  @override
+  String lastfmStatusQueued(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のスクロブルが待機中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lastfmStatusRetrying => 'オフライン · まもなく再試行します';
+
+  @override
+  String get lastfmStatusAuthPaused => '一時停止中 · 再度サインインしてください';
+
+  @override
+  String get lastfmStatusOff => 'スクロブルはオフです';
+
+  @override
+  String get lastfmStatQueued => '待機中';
+
+  @override
+  String get lastfmStatLastSent => '最後の送信';
+
+  @override
+  String get lastfmNever => 'なし';
+
+  @override
+  String get lastfmJustNow => 'たった今';
+
+  @override
+  String lastfmMinutesAgo(int n) {
+    return '$n分前';
+  }
+
+  @override
+  String lastfmHoursAgo(int n) {
+    return '$n時間前';
+  }
+
+  @override
+  String lastfmDaysAgo(int n) {
+    return '$n日前';
+  }
+
+  @override
+  String get lastfmLastTrack => '最後のスクロブル';
+
+  @override
+  String get lastfmErrorNetwork =>
+      'Last.fm に接続できませんでした。スクロブルは保存されており、自動的に送信されます。';
+
+  @override
+  String get lastfmErrorAuth => 'Last.fm のセッションが無効になりました。キーを削除して、もう一度認証してください。';
+
+  @override
+  String lastfmErrorRejected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Last.fm が$count件のスクロブルを拒否したため、破棄されました。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lastfmSyncNow => '今すぐ同期';
+
+  @override
+  String get lastfmClearQueue => 'キューを消去';
+
+  @override
+  String get lastfmQueueCleared => 'スクロブルのキューを消去しました';
+
+  @override
+  String get settingsDiscord => 'Discord';
+
+  @override
+  String get settingsDiscordSubtitle => 'Rich Presence：聴いている曲を表示します。';
+
+  @override
+  String get discordTitle => 'Discord';
+
+  @override
+  String get discordEnable => 'Discord に表示';
+
+  @override
+  String get discordEnableSubtitle => '再生中の曲を Discord プロフィールで共有します。';
+
+  @override
+  String get discordStatusIdle => '共有の準備完了';
+
+  @override
+  String get discordStatusConnecting => 'Discord に接続中…';
+
+  @override
+  String discordStatusConnected(String name) {
+    return '$name として接続中';
+  }
+
+  @override
+  String get discordStatusConnectedNoUser => 'Discord に接続済み';
+
+  @override
+  String get discordStatusNotFound => 'Discord が起動していません';
+
+  @override
+  String get discordStatusError => 'Discord が接続を拒否しました';
+
+  @override
+  String get discordReconnect => '再接続';
+
+  @override
+  String get discordSectionPreview => 'プレビュー';
+
+  @override
+  String get discordSectionCard => '外観';
+
+  @override
+  String get discordSectionPrivacy => 'プライバシー';
+
+  @override
+  String get discordPreviewEmpty => '曲を再生するとカードをプレビューできます。';
+
+  @override
+  String get discordKindListening => 'Bloomee を聴いています';
+
+  @override
+  String get discordWhenPaused => '一時停止中';
+
+  @override
+  String get discordPausedKeep => '表示を続ける';
+
+  @override
+  String get discordPausedHideLater => '5 分後に非表示';
+
+  @override
+  String get discordPausedHide => 'すぐに非表示';
+
+  @override
+  String get discordShowArtwork => 'アルバムアート';
+
+  @override
+  String get discordShowArtworkSubtitle => '再生／一時停止バッジ付きのジャケット。';
+
+  @override
+  String get discordShowProgress => 'タイムバー';
+
+  @override
+  String get discordShowProgressSubtitle => 'シークに追従するリアルタイムの進行バー。';
+
+  @override
+  String get discordShowLinks => 'クリックできるリンク';
+
+  @override
+  String get discordShowLinksSubtitle => '曲・アーティスト・アルバムのページを開きます。';
+
+  @override
+  String get discordShareLocal => 'ローカルファイルを共有';
+
+  @override
+  String get discordShareLocalSubtitle => 'ローカルライブラリの曲も表示します。';
+
+  @override
+  String get discordFooter =>
+      'このコンピューターで Discord デスクトップアプリが起動している必要があります。変更はすぐに反映されます。Discord の更新はおよそ 4 秒に 1 回までです。';
+
+  @override
+  String discordStatusRetry(int seconds) {
+    return '$seconds 秒後に再試行';
+  }
+
+  @override
+  String get discordStatusIdleDetail => '音楽を再生すると自動で接続します。';
+
+  @override
+  String get discordPausedKeepSubtitle => 'タイムバーなしで一時停止バッジを表示します。';
+
+  @override
+  String get discordPausedHideLaterSubtitle => '短い一時停止では残り、長いと消えます。';
+
+  @override
+  String get discordPausedHideSubtitle => '一時停止するとすぐに消えます。';
+
+  @override
+  String get discordPreviewCaption => 'Discord でフレンドに見える表示です。';
+
+  @override
+  String get discordStatusText => 'ステータス表示';
+
+  @override
+  String get discordStatusTextSubtitle => '名前の横にフレンドから見える内容。';
+
+  @override
+  String get discordStatusTextApp => 'アプリ名';
+
+  @override
+  String get discordStatusTextArtist => 'アーティスト';
+
+  @override
+  String get discordStatusTextSong => '曲名';
+
+  @override
+  String get libraryReorderHint => 'ドラッグして並べ替え';
+
+  @override
+  String get libraryReorderHintPinned => 'ドラッグして並べ替え。ピン留めした項目は上に固定されます。';
+
+  @override
+  String get tooltipRemoveFromQueue => 'キューから削除';
+
+  @override
+  String get windowMinimize => '最小化';
+
+  @override
+  String get windowMaximize => '最大化';
+
+  @override
+  String get windowRestore => '元に戻す (縮小)';
+
+  @override
+  String get windowClose => '閉じる';
+
+  @override
+  String get settingsWindow => 'ウィンドウとトレイ';
+
+  @override
+  String get settingsWindowSubtitle => '閉じるボタン、トレイアイコン、バックグラウンド再生';
+
+  @override
+  String get windowCloseSection => 'ウィンドウを閉じたとき';
+
+  @override
+  String get windowCloseTray => 'システムトレイで再生を続ける';
+
+  @override
+  String get windowCloseTrayMac => 'メニューバーで再生を続ける';
+
+  @override
+  String get windowCloseTraySubtitle =>
+      'ウィンドウを隠して音楽を再生し続けます。リソースの使用が最も少なくなります。';
+
+  @override
+  String get windowCloseMinimize => 'ウィンドウを最小化';
+
+  @override
+  String get windowCloseMinimizeSubtitle => 'ウィンドウをタスクバーに最小化して再生を続けます。';
+
+  @override
+  String get windowCloseMinimizeSubtitleMac => 'ウィンドウをDockに最小化して再生を続けます。';
+
+  @override
+  String get windowCloseQuit => 'Bloomeeを終了';
+
+  @override
+  String get windowCloseQuitSubtitle => '再生を停止し、アプリを完全に終了します。';
+
+  @override
+  String get windowTrayUnavailable => 'システムトレイが使えないため、閉じるとウィンドウが最小化されます。';
+
+  @override
+  String get windowTrayMenuSection => 'トレイメニュー';
+
+  @override
+  String get windowTrayFootnote => 'トレイアイコンをクリックするとBloomeeに戻り、右クリックで再生操作ができます。';
+
+  @override
+  String get windowTrayFootnoteMac =>
+      'メニューバーのアイコンをクリックすると、再生操作やBloomeeへの復帰ができます。';
+
+  @override
+  String get windowTrayFootnoteLinux =>
+      'トレイアイコンのメニューから再生を操作できます。GNOMEではAppIndicator拡張機能が必要です。';
+
+  @override
+  String get trayNothingPlaying => '再生していません';
+
+  @override
+  String get trayPlay => '再生';
+
+  @override
+  String get trayPause => '一時停止';
+
+  @override
+  String get trayNext => '次へ';
+
+  @override
+  String get trayPrevious => '前へ';
+
+  @override
+  String get trayShowWindow => 'Bloomeeを表示';
+
+  @override
+  String get trayHideWindow => 'Bloomeeを隠す';
+
+  @override
+  String get trayQuit => 'Bloomeeを終了';
+
+  @override
+  String get feedKindAnnouncement => 'お知らせ';
+
+  @override
+  String get feedKindApp => '新しいアプリ';
+
+  @override
+  String get feedKindForm => '登録';
+
+  @override
+  String get feedKindNotice => '重要';
+
+  @override
+  String get feedKindUpdate => 'アップデート';
+
+  @override
+  String feedUpdateTitle(String version) {
+    return 'Bloomee $version が利用可能です';
+  }
+
+  @override
+  String get feedUpdateBody => '新機能を確認してダウンロードしましょう。';
+
+  @override
+  String get feedUpdateAction => 'アップデートを見る';
+
+  @override
+  String get feedOpen => '開く';
+
+  @override
+  String get feedDismiss => '閉じる';
+
+  @override
+  String get feedNew => '新着';
+
+  @override
+  String get feedDraft => '下書き';
+
+  @override
+  String get feedPreview => '下書きをプレビュー';
+
+  @override
+  String get feedEmpty => '新しいお知らせはありません';
+
+  @override
+  String get feedEmptySubtitle => 'お知らせ、新しいアプリ、アップデートがここに表示されます。';
+
+  @override
+  String get settingsNotifications => 'アップデートとお知らせ';
+
+  @override
+  String get settingsNotificationsSubtitle => 'アップデート通知、お知らせ、告知';
+
+  @override
+  String get feedSection => 'お知らせと告知';
+
+  @override
+  String get feedOnHome => 'ホームに表示';
+
+  @override
+  String get feedOnHomeSubtitle => 'お知らせや新しいアプリを小さなカードで表示します。重要なお知らせは常に表示されます。';
 }

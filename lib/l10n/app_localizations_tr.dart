@@ -226,12 +226,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Eklentileri yükleyin, etkinleştirin ve yönetin.';
 
   @override
-  String get settingsUpdates => 'Güncellemeler';
-
-  @override
-  String get settingsUpdatesSubtitle => 'Yeni güncellemeleri denetleyin';
-
-  @override
   String get settingsDownloads => 'İndirilenler';
 
   @override
@@ -894,9 +888,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get notificationsTitle => 'Bildirimler';
-
-  @override
-  String get notificationsEmpty => 'Henüz bildirim yok';
 
   @override
   String get recentsTitle => 'Geçmiş';
@@ -2036,4 +2027,395 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get eqPresetCustom => 'Özel';
+
+  @override
+  String get lastfmStatusSection => 'Scrobble durumu';
+
+  @override
+  String get lastfmStatusSynced => 'Her şey güncel';
+
+  @override
+  String get lastfmStatusSending => 'Gönderiliyor…';
+
+  @override
+  String lastfmStatusQueued(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count scrobble bekliyor',
+      one: '1 scrobble bekliyor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lastfmStatusRetrying => 'Çevrimdışı · birazdan tekrar denenecek';
+
+  @override
+  String get lastfmStatusAuthPaused => 'Duraklatıldı · tekrar giriş yapın';
+
+  @override
+  String get lastfmStatusOff => 'Scrobble kapalı';
+
+  @override
+  String get lastfmStatQueued => 'Kuyrukta';
+
+  @override
+  String get lastfmStatLastSent => 'Son gönderim';
+
+  @override
+  String get lastfmNever => 'Hiç';
+
+  @override
+  String get lastfmJustNow => 'Az önce';
+
+  @override
+  String lastfmMinutesAgo(int n) {
+    return '$n dk önce';
+  }
+
+  @override
+  String lastfmHoursAgo(int n) {
+    return '$n sa önce';
+  }
+
+  @override
+  String lastfmDaysAgo(int n) {
+    return '$n g önce';
+  }
+
+  @override
+  String get lastfmLastTrack => 'Son scrobble';
+
+  @override
+  String get lastfmErrorNetwork =>
+      'Last.fm\'e ulaşılamadı. Scrobble\'larınız güvende ve otomatik olarak gönderilecek.';
+
+  @override
+  String get lastfmErrorAuth =>
+      'Last.fm oturumunuz artık geçerli değil. Anahtarları kaldırıp yeniden kimlik doğrulayın.';
+
+  @override
+  String lastfmErrorRejected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Last.fm $count scrobble\'ı reddetti ve silindi.',
+      one: 'Last.fm 1 scrobble\'ı reddetti ve silindi.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lastfmSyncNow => 'Şimdi senkronize et';
+
+  @override
+  String get lastfmClearQueue => 'Kuyruğu temizle';
+
+  @override
+  String get lastfmQueueCleared => 'Scrobble kuyruğu temizlendi';
+
+  @override
+  String get settingsDiscord => 'Discord';
+
+  @override
+  String get settingsDiscordSubtitle => 'Rich Presence: ne dinlediğini göster.';
+
+  @override
+  String get discordTitle => 'Discord';
+
+  @override
+  String get discordEnable => 'Discord\'da göster';
+
+  @override
+  String get discordEnableSubtitle =>
+      'Çalan şarkıyı Discord profilinde paylaş.';
+
+  @override
+  String get discordStatusIdle => 'Paylaşmaya hazır';
+
+  @override
+  String get discordStatusConnecting => 'Discord\'a bağlanıyor…';
+
+  @override
+  String discordStatusConnected(String name) {
+    return '$name olarak bağlı';
+  }
+
+  @override
+  String get discordStatusConnectedNoUser => 'Discord\'a bağlı';
+
+  @override
+  String get discordStatusNotFound => 'Discord çalışmıyor';
+
+  @override
+  String get discordStatusError => 'Discord bağlantıyı reddetti';
+
+  @override
+  String get discordReconnect => 'Yeniden bağlan';
+
+  @override
+  String get discordSectionPreview => 'Önizleme';
+
+  @override
+  String get discordSectionCard => 'Görünüm';
+
+  @override
+  String get discordSectionPrivacy => 'Gizlilik';
+
+  @override
+  String get discordPreviewEmpty => 'Kartını görmek için bir şarkı çal.';
+
+  @override
+  String get discordKindListening => 'Bloomee dinliyor';
+
+  @override
+  String get discordWhenPaused => 'Duraklatınca';
+
+  @override
+  String get discordPausedKeep => 'Göstermeye devam et';
+
+  @override
+  String get discordPausedHideLater => '5 dakika sonra gizle';
+
+  @override
+  String get discordPausedHide => 'Hemen gizle';
+
+  @override
+  String get discordShowArtwork => 'Albüm kapağı';
+
+  @override
+  String get discordShowArtworkSubtitle => 'Oynat veya duraklat rozetli kapak.';
+
+  @override
+  String get discordShowProgress => 'Zaman çubuğu';
+
+  @override
+  String get discordShowProgressSubtitle =>
+      'İleri sarmaları izleyen canlı ilerleme çubuğu.';
+
+  @override
+  String get discordShowLinks => 'Tıklanabilir bağlantılar';
+
+  @override
+  String get discordShowLinksSubtitle =>
+      'Şarkı, sanatçı ve albüm kendi sayfalarını açar.';
+
+  @override
+  String get discordShareLocal => 'Yerel dosyaları paylaş';
+
+  @override
+  String get discordShareLocalSubtitle =>
+      'Yerel kitaplığındaki şarkıları da yayınla.';
+
+  @override
+  String get discordFooter =>
+      'Bu bilgisayarda Discord masaüstü uygulaması açık olmalı. Değişiklikler hemen uygulanır; Discord yaklaşık 4 saniyede bir güncelleme kabul eder.';
+
+  @override
+  String discordStatusRetry(int seconds) {
+    return '$seconds sn sonra yeniden denenecek';
+  }
+
+  @override
+  String get discordStatusIdleDetail => 'Müzik çalınca otomatik bağlanır.';
+
+  @override
+  String get discordPausedKeepSubtitle =>
+      'Zaman çubuğu olmadan duraklatma rozeti gösterir.';
+
+  @override
+  String get discordPausedHideLaterSubtitle =>
+      'Kısa duraklamalarda kart kalır, uzunlarda kalkar.';
+
+  @override
+  String get discordPausedHideSubtitle => 'Duraklattığın anda kalkar.';
+
+  @override
+  String get discordPreviewCaption =>
+      'Arkadaşların seni Discord\'da böyle görür.';
+
+  @override
+  String get discordStatusText => 'Durum metni';
+
+  @override
+  String get discordStatusTextSubtitle =>
+      'Arkadaşlarının adının yanında göreceği şey.';
+
+  @override
+  String get discordStatusTextApp => 'Uygulama adı';
+
+  @override
+  String get discordStatusTextArtist => 'Sanatçı';
+
+  @override
+  String get discordStatusTextSong => 'Şarkı adı';
+
+  @override
+  String get libraryReorderHint => 'Sıralamak için sürükleyin';
+
+  @override
+  String get libraryReorderHintPinned =>
+      'Sıralamak için sürükleyin. Sabitlenenler üstte kalır.';
+
+  @override
+  String get tooltipRemoveFromQueue => 'Kuyruktan kaldır';
+
+  @override
+  String get windowMinimize => 'Simge durumuna küçült';
+
+  @override
+  String get windowMaximize => 'Ekranı kapla';
+
+  @override
+  String get windowRestore => 'Önceki boyut';
+
+  @override
+  String get windowClose => 'Kapat';
+
+  @override
+  String get settingsWindow => 'Pencere ve tepsi';
+
+  @override
+  String get settingsWindowSubtitle =>
+      'Kapat düğmesi, tepsi simgesi ve arka planda çalma';
+
+  @override
+  String get windowCloseSection => 'Pencereyi kapattığınızda';
+
+  @override
+  String get windowCloseTray => 'Sistem tepsisinde çalmaya devam et';
+
+  @override
+  String get windowCloseTrayMac => 'Menü çubuğunda çalmaya devam et';
+
+  @override
+  String get windowCloseTraySubtitle =>
+      'Pencereyi gizler, müzik çalmaya devam eder. En az kaynağı kullanır.';
+
+  @override
+  String get windowCloseMinimize => 'Pencereyi simge durumuna küçült';
+
+  @override
+  String get windowCloseMinimizeSubtitle =>
+      'Pencere görev çubuğuna küçültülür, çalmaya devam eder.';
+
+  @override
+  String get windowCloseMinimizeSubtitleMac =>
+      'Pencere Dock\'a küçültülür, çalmaya devam eder.';
+
+  @override
+  String get windowCloseQuit => 'Bloomee\'den çık';
+
+  @override
+  String get windowCloseQuitSubtitle =>
+      'Çalmayı durdurur ve uygulamayı tamamen kapatır.';
+
+  @override
+  String get windowTrayUnavailable =>
+      'Sistem tepsisi yok, bu yüzden kapatınca pencere küçültülür.';
+
+  @override
+  String get windowTrayMenuSection => 'Tepsi menüsü';
+
+  @override
+  String get windowTrayFootnote =>
+      'Bloomee\'ye dönmek için tepsi simgesine tıklayın, çalma kontrolleri için sağ tıklayın.';
+
+  @override
+  String get windowTrayFootnoteMac =>
+      'Çalma kontrolleri veya Bloomee\'ye dönmek için menü çubuğu simgesine tıklayın.';
+
+  @override
+  String get windowTrayFootnoteLinux =>
+      'Çalma kontrolleri için tepsi simgesinin menüsünü açın. GNOME\'da AppIndicator uzantısı gerekir.';
+
+  @override
+  String get trayNothingPlaying => 'Çalan bir şey yok';
+
+  @override
+  String get trayPlay => 'Çal';
+
+  @override
+  String get trayPause => 'Duraklat';
+
+  @override
+  String get trayNext => 'Sonraki';
+
+  @override
+  String get trayPrevious => 'Önceki';
+
+  @override
+  String get trayShowWindow => 'Bloomee\'yi göster';
+
+  @override
+  String get trayHideWindow => 'Bloomee\'yi gizle';
+
+  @override
+  String get trayQuit => 'Bloomee\'den çık';
+
+  @override
+  String get feedKindAnnouncement => 'Haberler';
+
+  @override
+  String get feedKindApp => 'Yeni uygulama';
+
+  @override
+  String get feedKindForm => 'Kaydol';
+
+  @override
+  String get feedKindNotice => 'Önemli';
+
+  @override
+  String get feedKindUpdate => 'Güncelleme';
+
+  @override
+  String feedUpdateTitle(String version) {
+    return 'Bloomee $version kullanılabilir';
+  }
+
+  @override
+  String get feedUpdateBody => 'Yenilikleri gör ve indir.';
+
+  @override
+  String get feedUpdateAction => 'Güncellemeyi gör';
+
+  @override
+  String get feedOpen => 'Aç';
+
+  @override
+  String get feedDismiss => 'Kapat';
+
+  @override
+  String get feedNew => 'Yeni';
+
+  @override
+  String get feedDraft => 'Taslak';
+
+  @override
+  String get feedPreview => 'Taslakları önizle';
+
+  @override
+  String get feedEmpty => 'Her şeyi gördün';
+
+  @override
+  String get feedEmptySubtitle =>
+      'Haberler, yeni uygulamalar ve güncellemeler burada görünecek.';
+
+  @override
+  String get settingsNotifications => 'Güncellemeler ve haberler';
+
+  @override
+  String get settingsNotificationsSubtitle =>
+      'Güncelleme uyarıları, haberler ve duyurular';
+
+  @override
+  String get feedSection => 'Haberler ve duyurular';
+
+  @override
+  String get feedOnHome => 'Ana sayfada göster';
+
+  @override
+  String get feedOnHomeSubtitle =>
+      'Haberler ve yeni uygulamalar için küçük bir kart. Önemli bildirimler her zaman görünür.';
 }

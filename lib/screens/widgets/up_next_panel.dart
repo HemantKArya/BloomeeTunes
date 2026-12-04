@@ -1,13 +1,18 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'package:Bloomee/blocs/media_player/bloomee_player_cubit.dart';
+import 'package:Bloomee/utils/artwork_glow_color.dart';
 import 'package:Bloomee/core/adapters/track_adapter.dart';
 import 'package:Bloomee/l10n/app_localizations.dart';
 import 'package:Bloomee/core/theme/app_theme.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:icons_plus/icons_plus.dart';
+import 'package:Bloomee/core/models/exported.dart' hide MediaItem;
+import 'package:Bloomee/screens/widgets/media_metadata_links.dart';
+import 'package:Bloomee/utils/load_image.dart';
 
-import 'song_tile.dart';
 import 'more_bottom_sheet.dart';
 
 class _UpNextStyles {
@@ -396,52 +401,329 @@ class _DesktopLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return RepaintBoundary(
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        // The ambient artwork behind this panel is already blurred. Tinting
-        // it gives the same glass surface without re-sampling the moving
-        // window (including the library underneath) on every transition frame.
+      child: _GlassQueueSurface(
+        playerCubit: playerCubit,
         child: Material(
-          color: const Color(0x9910141C),
-          borderRadius: BorderRadius.circular(20),
-          clipBehavior: Clip.antiAlias,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Colors.white.withValues(alpha: 0.045),
-                  Colors.black.withValues(alpha: 0.12),
-                ],
-              ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(8, 12, 8, 12),
-              child: Column(
-                children: [
-                  Tooltip(
-                    message:
-                        MaterialLocalizations.of(context).closeButtonTooltip,
-                    child: InkWell(
-                      onTap: onCollapse,
-                      borderRadius: BorderRadius.circular(12),
-                      child: const SizedBox(
-                        height: 44,
-                        child: _CompactHeader(isExpanded: true),
-                      ),
-                    ),
-                  ),
-                  _QueueInfoRow(playerCubit: playerCubit),
-                  const SizedBox(height: 4),
-                  Expanded(child: _DesktopSongList(playerCubit: playerCubit)),
-                ],
+          type: MaterialType.transparency,
+          child: Column(
+            children: [
+              _DesktopHeader(playerCubit: playerCubit, onCollapse: onCollapse),
+              const _HairlineDivider(),
+              Expanded(child: _DesktopSongList(playerCubit: playerCubit)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Dark, see-through glass with a rim light tinted by the current cover.
+///
+/// The ambient artwork behind the panel is already a pre-blurred texture, so
+/// a translucent tint reads as frosted glass without a BackdropFilter (which
+/// would re-blur the window on every scroll and transition frame). The light
+/// is painted on its own layer and only repaints when the cover changes.
+class _GlassQueueSurface extends StatefulWidget {
+  final BloomeePlayerCubit playerCubit;
+  final Widget child;
+  const _GlassQueueSurface({required this.playerCubit, required this.child});
+
+  static const radius = 22.0;
+
+  @override
+  State<_GlassQueueSurface> createState() => _GlassQueueSurfaceState();
+}
+
+class _GlassQueueSurfaceState extends State<_GlassQueueSurface> {
+  static const _neutralLight = Color(0xFFDDE4F0);
+  StreamSubscription<String>? _artSub;
+  Color _light = _neutralLight;
+  String _artUrl = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _artSub = widget.playerCubit.bloomeePlayer.mediaItem
+        .map((item) {
+          if (item == null) return '';
+          final thumb = mediaItemToTrack(item).thumbnail;
+          return thumb.urlLow ?? thumb.url;
+        })
+        .distinct()
+        .listen(_onArtwork);
+  }
+
+  void _onArtwork(String url) {
+    _artUrl = url;
+    final cached = ArtworkGlowColor.cached(url);
+    if (cached != null) {
+      _setLight(cached);
+      return;
+    }
+    ArtworkGlowColor.resolve(url).then((color) {
+      if (mounted && url == _artUrl) _setLight(color ?? _neutralLight);
+    });
+  }
+
+  void _setLight(Color color) {
+    if (color != _light) setState(() => _light = color);
+  }
+
+  @override
+  void dispose() {
+    _artSub?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(_GlassQueueSurface.radius),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          const ColoredBox(color: Color(0x6107090E)),
+          RepaintBoundary(
+            child: TweenAnimationBuilder<Color?>(
+              tween: ColorTween(end: _light),
+              duration: reduceMotion
+                  ? Duration.zero
+                  : const Duration(milliseconds: 700),
+              curve: Curves.easeOutCubic,
+              builder: (context, color, _) => CustomPaint(
+                painter: _GlassLightPainter(color ?? _neutralLight),
               ),
             ),
           ),
+          widget.child,
+        ],
+      ),
+    );
+  }
+}
+
+class _GlassLightPainter extends CustomPainter {
+  final Color light;
+  const _GlassLightPainter(this.light);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final rect = Offset.zero & size;
+    final shortest = size.shortestSide;
+
+    // Light spilling in from the top-left corner.
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            light.withValues(alpha: 0.20),
+            light.withValues(alpha: 0.06),
+            light.withValues(alpha: 0),
+          ],
+          stops: const [0, 0.45, 1],
+        ).createShader(
+            Rect.fromCircle(center: Offset.zero, radius: shortest * 0.95)),
+    );
+
+    // A faint counter-reflection in the opposite corner.
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [light.withValues(alpha: 0.07), light.withValues(alpha: 0)],
+        ).createShader(
+            Rect.fromCircle(center: rect.bottomRight, radius: shortest * 0.7)),
+    );
+
+    // Soft top sheen, like the upper face of a glass pane.
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, size.width, 140),
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.white.withValues(alpha: 0.05),
+            Colors.white.withValues(alpha: 0),
+          ],
+        ).createShader(Rect.fromLTWH(0, 0, size.width, 140)),
+    );
+
+    final rim = RRect.fromRectAndRadius(
+      rect.deflate(0.5),
+      const Radius.circular(_GlassQueueSurface.radius - 0.5),
+    );
+
+    // Edge: lit at the top-left, fading to a hairline, catching a little
+    // light again at the bottom-right.
+    canvas.drawRRect(
+      rim,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            light.withValues(alpha: 0.75),
+            light.withValues(alpha: 0.22),
+            Colors.white.withValues(alpha: 0.07),
+            Colors.white.withValues(alpha: 0.05),
+            light.withValues(alpha: 0.25),
+          ],
+          stops: const [0, 0.16, 0.38, 0.82, 1],
+        ).createShader(rect),
+    );
+
+    // Specular hot spot on the corner itself.
+    canvas.drawRRect(
+      rim,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6
+        ..shader = RadialGradient(
+          colors: [
+            Colors.white.withValues(alpha: 0.85),
+            light.withValues(alpha: 0.55),
+            light.withValues(alpha: 0),
+          ],
+          stops: const [0, 0.3, 1],
+        ).createShader(Rect.fromCircle(
+            center: const Offset(_GlassQueueSurface.radius * 0.6,
+                _GlassQueueSurface.radius * 0.6),
+            radius: 120)),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_GlassLightPainter oldDelegate) =>
+      oldDelegate.light != light;
+}
+
+class _DesktopHeader extends StatelessWidget {
+  final BloomeePlayerCubit playerCubit;
+  final VoidCallback? onCollapse;
+  const _DesktopHeader({required this.playerCubit, this.onCollapse});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 10, 14),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l10n.upNextTitle,
+                  maxLines: 1,
+                  style: Default_Theme.secondoryTextStyleMedium.copyWith(
+                    color: Colors.white.withValues(alpha: 0.95),
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.2,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                StreamBuilder<int>(
+                  stream: playerCubit.bloomeePlayer.queue
+                      .map((q) => q.length)
+                      .distinct(),
+                  initialData:
+                      playerCubit.bloomeePlayer.queue.valueOrNull?.length ?? 0,
+                  builder: (context, snapshot) => Text(
+                    l10n.upNextItemsInQueue(snapshot.data ?? 0),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Default_Theme.secondoryTextStyleMedium.copyWith(
+                      color: Colors.white.withValues(alpha: 0.5),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          _GlassPillButton(
+            icon: Icons.playlist_remove_rounded,
+            label: 'Clear',
+            onTap: playerCubit.bloomeePlayer.clearQueue,
+          ),
+          const SizedBox(width: 4),
+          IconButton(
+            tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+            onPressed: onCollapse,
+            iconSize: 20,
+            splashRadius: 18,
+            color: Colors.white.withValues(alpha: 0.6),
+            icon: const Icon(Icons.close_rounded),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GlassPillButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  const _GlassPillButton(
+      {required this.icon, required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = Colors.white.withValues(alpha: 0.78);
+    return Material(
+      color: Colors.white.withValues(alpha: 0.06),
+      shape: StadiumBorder(
+          side: BorderSide(color: Colors.white.withValues(alpha: 0.10))),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        hoverColor: Colors.white.withValues(alpha: 0.06),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 15, color: fg),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: Default_Theme.secondoryTextStyleMedium.copyWith(
+                    fontSize: 12, fontWeight: FontWeight.w600, color: fg),
+              ),
+            ],
+          ),
         ),
+      ),
+    );
+  }
+}
+
+class _HairlineDivider extends StatelessWidget {
+  const _HairlineDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 1,
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(colors: [
+          Colors.white.withValues(alpha: 0),
+          Colors.white.withValues(alpha: 0.09),
+          Colors.white.withValues(alpha: 0),
+        ]),
       ),
     );
   }
@@ -460,6 +742,13 @@ class _DesktopSongListState extends State<_DesktopSongList> {
   String? _lastPlayingId;
   bool _hasPositionedCurrentSong = false;
   static const double _itemHeight = 70.0;
+
+  /// Only the playing id matters to the list; metadata refreshes of the same
+  /// song (duration, artwork) must not rebuild every visible row.
+  late final Stream<String?> _currentId = widget
+      .playerCubit.bloomeePlayer.mediaItem
+      .map((item) => item?.id)
+      .distinct();
 
   @override
   void dispose() {
@@ -505,11 +794,12 @@ class _DesktopSongListState extends State<_DesktopSongList> {
         }
         final queue = queueSnapshot.data!;
 
-        return StreamBuilder<MediaItem?>(
-          stream: widget.playerCubit.bloomeePlayer.mediaItem,
-          initialData: widget.playerCubit.bloomeePlayer.mediaItem.valueOrNull,
-          builder: (context, mediaSnapshot) {
-            final currentId = mediaSnapshot.data?.id;
+        return StreamBuilder<String?>(
+          stream: _currentId,
+          initialData:
+              widget.playerCubit.bloomeePlayer.mediaItem.valueOrNull?.id,
+          builder: (context, idSnapshot) {
+            final currentId = idSnapshot.data;
             if (currentId != null && currentId != _lastPlayingId) {
               _lastPlayingId = currentId;
               WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -519,16 +809,18 @@ class _DesktopSongListState extends State<_DesktopSongList> {
               });
             }
 
+            final keys = _queueKeys(queue);
             return ReorderableListView.builder(
               scrollController: _scrollController,
-              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(6, 6, 6, 12),
               itemCount: queue.length,
               itemExtent: _itemHeight,
               onReorder: widget.playerCubit.bloomeePlayer.moveQueueItem,
               buildDefaultDragHandles: false,
+              proxyDecorator: _queueProxyDecorator,
               itemBuilder: (context, index) {
                 return _QueueItem(
-                  key: ValueKey('desktop_${queue[index].id}_$index'),
+                  key: keys[index],
                   mediaItem: queue[index],
                   index: index,
                   playerCubit: widget.playerCubit,
@@ -611,13 +903,15 @@ class _SongListSliverState extends State<_SongListSliver> {
               });
             }
 
+            final keys = _queueKeys(queue);
             return SliverReorderableList(
               itemCount: queue.length,
               itemExtent: _itemHeight,
               onReorder: widget.playerCubit.bloomeePlayer.moveQueueItem,
+              proxyDecorator: _queueProxyDecorator,
               itemBuilder: (context, index) {
                 return _QueueItem(
-                  key: ValueKey('mobile_${queue[index].id}_$index'),
+                  key: keys[index],
                   mediaItem: queue[index],
                   index: index,
                   playerCubit: widget.playerCubit,
@@ -633,7 +927,51 @@ class _SongListSliverState extends State<_SongListSliver> {
   }
 }
 
-class _QueueItem extends StatelessWidget {
+/// Keys that survive reorders and removals: the track id plus which copy of
+/// it this is. Index-based keys remounted every row (and re-decoded every
+/// thumbnail) on each move.
+List<Key> _queueKeys(List<MediaItem> queue) {
+  final seen = <String, int>{};
+  return [
+    for (final item in queue)
+      ValueKey(
+          '${item.id}#${seen.update(item.id, (n) => n + 1, ifAbsent: () => 0)}'),
+  ];
+}
+
+// Same raised surface as the theme's surfaceContainerHighest.
+const _liftedSurface = Color(0xFF1A111B);
+
+/// The row being dragged: lifted onto a slightly lighter surface with a
+/// soft neutral shadow, no accent outline.
+Widget _queueProxyDecorator(
+    Widget child, int index, Animation<double> animation) {
+  return AnimatedBuilder(
+    animation: animation,
+    builder: (context, child) {
+      final t = Curves.easeOutCubic.transform(animation.value);
+      return Transform.scale(
+        scale: 1 + 0.02 * t,
+        child: Material(
+          elevation: 10 * t,
+          color: Color.lerp(Colors.transparent, _liftedSurface, t),
+          shadowColor: Colors.black,
+          borderRadius: BorderRadius.circular(12),
+          clipBehavior: Clip.antiAlias,
+          child: child,
+        ),
+      );
+    },
+    child: child,
+  );
+}
+
+/// One queue row.
+///
+/// Desktop: one soft hover fill for the whole row; remove / more / drag
+/// handle fade in on hover only, and the row can be dragged from anywhere.
+/// Touch: long-press anywhere to drag, swipe right to remove.
+class _QueueItem extends StatefulWidget {
   final MediaItem mediaItem;
   final int index;
   final BloomeePlayerCubit playerCubit;
@@ -650,74 +988,262 @@ class _QueueItem extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final songModel = mediaItemToTrack(mediaItem);
+  State<_QueueItem> createState() => _QueueItemState();
+}
 
-    Widget content = Dismissible(
-      key: ValueKey('dismiss_${mediaItem.id}'),
-      direction: DismissDirection.startToEnd,
-      background: Container(
-        alignment: Alignment.centerLeft,
-        padding: const EdgeInsets.only(left: 20),
-        color: Colors.red.withValues(alpha: 0.8),
-        child: const Icon(Icons.delete, color: Colors.white),
-      ),
-      onDismissed: (_) => playerCubit.bloomeePlayer.removeQueueItemAt(index),
-      child: Material(
-        color: Colors.transparent,
-        child: Padding(
-          // FIX: Removed the massive 24px Android padding gap. Just a slim 8px edge.
-          padding: EdgeInsets.only(right: isDesktop ? 8.0 : 0.0),
-          child: Row(
-            children: [
-              Expanded(
-                child: SongCardWidget(
-                  showOptions: false,
-                  isCurrentTrack: isPlaying,
-                  onTap: () => playerCubit.bloomeePlayer.skipToQueueItem(index),
-                  song: songModel,
-                  trailing: IconButton(
-                    tooltip: AppLocalizations.of(context)!.tooltipMoreOptions,
-                    iconSize: 20,
-                    splashRadius: 18,
-                    padding: const EdgeInsets.all(6),
-                    constraints: const BoxConstraints(
-                      minWidth: 36,
-                      minHeight: 36,
-                    ),
-                    color: Default_Theme.primaryColor2.withValues(alpha: 0.65),
-                    icon: const Icon(Icons.more_horiz_rounded),
-                    onPressed: () => showMoreBottomSheet(
-                      context,
-                      songModel,
-                      showAddToQueue: false,
-                      showPlayNext: false,
-                      showSinglePlay: true,
+class _QueueItemState extends State<_QueueItem> {
+  bool _hovered = false;
+
+  void _setHovered(bool value) {
+    if (_hovered != value) setState(() => _hovered = value);
+  }
+
+  void _openOptions(Track track) => showMoreBottomSheet(
+        context,
+        track,
+        showAddToQueue: false,
+        showPlayNext: false,
+        showSinglePlay: true,
+      );
+
+  void _remove() =>
+      widget.playerCubit.bloomeePlayer.removeQueueItemAt(widget.index);
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final track = mediaItemToTrack(widget.mediaItem);
+    final playing = widget.isPlaying;
+    final desktop = widget.isDesktop;
+    final showActions = !desktop || _hovered;
+
+    final fill = playing
+        ? Default_Theme.accentColor2.withValues(alpha: _hovered ? 0.11 : 0.08)
+        : _hovered
+            ? Colors.white.withValues(alpha: 0.05)
+            : Colors.transparent;
+
+    final row = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 120),
+        curve: Curves.easeOut,
+        decoration: BoxDecoration(
+          color: fill,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () =>
+              widget.playerCubit.bloomeePlayer.skipToQueueItem(widget.index),
+          onSecondaryTap: () => _openOptions(track),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(8, 0, 4, 0),
+            child: Row(
+              children: [
+                _QueueArtwork(track: track, playing: playing),
+                const SizedBox(width: 12),
+                Expanded(child: _QueueText(track: track, playing: playing)),
+                const SizedBox(width: 4),
+                AnimatedOpacity(
+                  duration: const Duration(milliseconds: 120),
+                  opacity: showActions ? 1 : 0,
+                  child: IgnorePointer(
+                    ignoring: !showActions,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (desktop && !playing)
+                          _QueueAction(
+                            icon: Icons.close_rounded,
+                            tooltip: l10n.tooltipRemoveFromQueue,
+                            onTap: _remove,
+                          ),
+                        _QueueAction(
+                          icon: Icons.more_horiz_rounded,
+                          tooltip: l10n.tooltipMoreOptions,
+                          onTap: () => _openOptions(track),
+                        ),
+                        // Visual cue only: the whole row is the drag
+                        // source (nested drag listeners fight each other).
+                        if (desktop)
+                          MouseRegion(
+                            cursor: SystemMouseCursors.grab,
+                            child: SizedBox(
+                              width: 32,
+                              height: 40,
+                              child: Icon(
+                                Icons.drag_handle_rounded,
+                                size: 20,
+                                color: Default_Theme.primaryColor2
+                                    .withValues(alpha: 0.45),
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 ),
-              ),
-              if (isDesktop)
-                ReorderableDragStartListener(
-                  index: index,
-                  child: Padding(
-                    // FIX: Slimmer horizontal padding limits the width entirely while maintaining grabability
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-                    child: Icon(Icons.drag_handle_rounded,
-                        color:
-                            Default_Theme.primaryColor2.withValues(alpha: 0.4),
-                        size: 20),
-                  ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
 
-    return isDesktop
-        ? content
-        : ReorderableDelayedDragStartListener(index: index, child: content);
+    if (desktop) {
+      return MouseRegion(
+        onEnter: (_) => _setHovered(true),
+        onExit: (_) => _setHovered(false),
+        child: ReorderableDragStartListener(index: widget.index, child: row),
+      );
+    }
+
+    return ReorderableDelayedDragStartListener(
+      index: widget.index,
+      child: Dismissible(
+        key: ValueKey('dismiss_${widget.key}'),
+        // The playing track cannot be removed (skip it instead).
+        direction:
+            playing ? DismissDirection.none : DismissDirection.startToEnd,
+        onDismissed: (_) => _remove(),
+        background: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: Container(
+            alignment: Alignment.centerLeft,
+            padding: const EdgeInsets.only(left: 20),
+            decoration: BoxDecoration(
+              color: Default_Theme.accentColor2.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(
+              Icons.remove_circle_outline_rounded,
+              size: 20,
+              color: Default_Theme.accentColor2.withValues(alpha: 0.9),
+            ),
+          ),
+        ),
+        child: row,
+      ),
+    );
+  }
+}
+
+class _QueueArtwork extends StatelessWidget {
+  final Track track;
+  final bool playing;
+  const _QueueArtwork({required this.track, required this.playing});
+
+  @override
+  Widget build(BuildContext context) {
+    final url = track.thumbnail.urlLow ?? track.thumbnail.url;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: SizedBox.square(
+        dimension: 48,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            LoadImageCached(
+              imageUrl: url,
+              fallbackUrl: url,
+              fit: BoxFit.cover,
+              width: 48,
+              height: 48,
+            ),
+            if (playing)
+              ColoredBox(
+                color: Colors.black.withValues(alpha: 0.45),
+                child: const Icon(
+                  FontAwesome.chart_simple_solid,
+                  size: 14,
+                  color: Colors.white,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _QueueText extends StatelessWidget {
+  final Track track;
+  final bool playing;
+  const _QueueText({required this.track, required this.playing});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          track.title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Default_Theme.secondoryTextStyle.merge(TextStyle(
+            color: playing
+                ? Default_Theme.accentColor2
+                : Default_Theme.primaryColor1.withValues(alpha: 0.9),
+            fontSize: 14.5,
+            fontWeight: FontWeight.w600,
+            letterSpacing: -0.1,
+          )),
+        ),
+        const SizedBox(height: 3),
+        TrackMetadataLinks(
+          track: track,
+          style: Default_Theme.secondoryTextStyle.merge(TextStyle(
+            color: Default_Theme.primaryColor2.withValues(alpha: 0.55),
+            fontSize: 12.5,
+            fontWeight: FontWeight.w500,
+          )),
+        ),
+      ],
+    );
+  }
+}
+
+/// Small icon button: the icon brightens on hover; no circular splash.
+class _QueueAction extends StatefulWidget {
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+  const _QueueAction(
+      {required this.icon, required this.tooltip, required this.onTap});
+
+  @override
+  State<_QueueAction> createState() => _QueueActionState();
+}
+
+class _QueueActionState extends State<_QueueAction> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: widget.tooltip,
+      waitDuration: const Duration(milliseconds: 500),
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
+          child: SizedBox(
+            width: 34,
+            height: 40,
+            child: Icon(
+              widget.icon,
+              size: 19,
+              color: Default_Theme.primaryColor2
+                  .withValues(alpha: _hovered ? 0.95 : 0.55),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

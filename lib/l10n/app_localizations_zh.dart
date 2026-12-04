@@ -220,12 +220,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsPluginsSubtitle => '安装、加载和管理插件。';
 
   @override
-  String get settingsUpdates => '软件更新';
-
-  @override
-  String get settingsUpdatesSubtitle => '检查新版本';
-
-  @override
   String get settingsDownloads => '下载设置';
 
   @override
@@ -851,9 +845,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get notificationsTitle => '通知';
-
-  @override
-  String get notificationsEmpty => '暂无通知！';
 
   @override
   String get recentsTitle => '历史记录';
@@ -1956,4 +1947,371 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get eqPresetCustom => '自定义';
+
+  @override
+  String get lastfmStatusSection => 'Scrobble 状态';
+
+  @override
+  String get lastfmStatusSynced => '已全部同步';
+
+  @override
+  String get lastfmStatusSending => '正在发送…';
+
+  @override
+  String lastfmStatusQueued(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条 Scrobble 等待发送',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lastfmStatusRetrying => '离线 · 稍后重试';
+
+  @override
+  String get lastfmStatusAuthPaused => '已暂停 · 请重新登录';
+
+  @override
+  String get lastfmStatusOff => 'Scrobble 已关闭';
+
+  @override
+  String get lastfmStatQueued => '排队中';
+
+  @override
+  String get lastfmStatLastSent => '上次发送';
+
+  @override
+  String get lastfmNever => '从未';
+
+  @override
+  String get lastfmJustNow => '刚刚';
+
+  @override
+  String lastfmMinutesAgo(int n) {
+    return '$n 分钟前';
+  }
+
+  @override
+  String lastfmHoursAgo(int n) {
+    return '$n 小时前';
+  }
+
+  @override
+  String lastfmDaysAgo(int n) {
+    return '$n 天前';
+  }
+
+  @override
+  String get lastfmLastTrack => '最近一次 Scrobble';
+
+  @override
+  String get lastfmErrorNetwork => '无法连接到 Last.fm。你的 Scrobble 已安全保存，将自动发送。';
+
+  @override
+  String get lastfmErrorAuth => '你的 Last.fm 会话已失效。请移除密钥并重新认证。';
+
+  @override
+  String lastfmErrorRejected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Last.fm 拒绝了 $count 条 Scrobble，已被丢弃。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lastfmSyncNow => '立即同步';
+
+  @override
+  String get lastfmClearQueue => '清空队列';
+
+  @override
+  String get lastfmQueueCleared => '已清空 Scrobble 队列';
+
+  @override
+  String get settingsDiscord => 'Discord';
+
+  @override
+  String get settingsDiscordSubtitle => 'Rich Presence：显示你正在听的音乐。';
+
+  @override
+  String get discordTitle => 'Discord';
+
+  @override
+  String get discordEnable => '在 Discord 上显示';
+
+  @override
+  String get discordEnableSubtitle => '在你的 Discord 个人资料中分享正在播放的歌曲。';
+
+  @override
+  String get discordStatusIdle => '随时可分享';
+
+  @override
+  String get discordStatusConnecting => '正在连接 Discord…';
+
+  @override
+  String discordStatusConnected(String name) {
+    return '已连接：$name';
+  }
+
+  @override
+  String get discordStatusConnectedNoUser => '已连接到 Discord';
+
+  @override
+  String get discordStatusNotFound => 'Discord 未运行';
+
+  @override
+  String get discordStatusError => 'Discord 拒绝了连接';
+
+  @override
+  String get discordReconnect => '重新连接';
+
+  @override
+  String get discordSectionPreview => '预览';
+
+  @override
+  String get discordSectionCard => '外观';
+
+  @override
+  String get discordSectionPrivacy => '隐私';
+
+  @override
+  String get discordPreviewEmpty => '播放一首歌即可预览你的卡片。';
+
+  @override
+  String get discordKindListening => '正在收听 Bloomee';
+
+  @override
+  String get discordWhenPaused => '暂停时';
+
+  @override
+  String get discordPausedKeep => '继续显示';
+
+  @override
+  String get discordPausedHideLater => '5 分钟后隐藏';
+
+  @override
+  String get discordPausedHide => '立即隐藏';
+
+  @override
+  String get discordShowArtwork => '专辑封面';
+
+  @override
+  String get discordShowArtworkSubtitle => '带播放或暂停标记的封面。';
+
+  @override
+  String get discordShowProgress => '时间条';
+
+  @override
+  String get discordShowProgressSubtitle => '跟随拖动进度的实时进度条。';
+
+  @override
+  String get discordShowLinks => '可点击链接';
+
+  @override
+  String get discordShowLinksSubtitle => '歌曲、艺人和专辑可打开对应页面。';
+
+  @override
+  String get discordShareLocal => '分享本地文件';
+
+  @override
+  String get discordShareLocalSubtitle => '同时显示本地曲库中的歌曲。';
+
+  @override
+  String get discordFooter =>
+      '需要在这台电脑上运行 Discord 桌面版。更改立即生效；Discord 大约每 4 秒接受一次更新。';
+
+  @override
+  String discordStatusRetry(int seconds) {
+    return '$seconds 秒后重试';
+  }
+
+  @override
+  String get discordStatusIdleDetail => '播放音乐时自动连接。';
+
+  @override
+  String get discordPausedKeepSubtitle => '显示暂停标记，不显示时间条。';
+
+  @override
+  String get discordPausedHideLaterSubtitle => '短暂暂停保留卡片，长时间暂停则清除。';
+
+  @override
+  String get discordPausedHideSubtitle => '一暂停就清除。';
+
+  @override
+  String get discordPreviewCaption => '好友在 Discord 上看到的样子。';
+
+  @override
+  String get discordStatusText => '状态文字';
+
+  @override
+  String get discordStatusTextSubtitle => '好友在你名字旁看到的内容。';
+
+  @override
+  String get discordStatusTextApp => '应用名称';
+
+  @override
+  String get discordStatusTextArtist => '艺人';
+
+  @override
+  String get discordStatusTextSong => '歌曲名';
+
+  @override
+  String get libraryReorderHint => '拖动以重新排序';
+
+  @override
+  String get libraryReorderHintPinned => '拖动以重新排序。已置顶的项目保持在最上方。';
+
+  @override
+  String get tooltipRemoveFromQueue => '从队列中移除';
+
+  @override
+  String get windowMinimize => '最小化';
+
+  @override
+  String get windowMaximize => '最大化';
+
+  @override
+  String get windowRestore => '向下还原';
+
+  @override
+  String get windowClose => '关闭';
+
+  @override
+  String get settingsWindow => '窗口与托盘';
+
+  @override
+  String get settingsWindowSubtitle => '关闭按钮、托盘图标和后台播放';
+
+  @override
+  String get windowCloseSection => '关闭窗口时';
+
+  @override
+  String get windowCloseTray => '在系统托盘中继续播放';
+
+  @override
+  String get windowCloseTrayMac => '在菜单栏中继续播放';
+
+  @override
+  String get windowCloseTraySubtitle => '隐藏窗口，音乐继续播放。占用资源最少。';
+
+  @override
+  String get windowCloseMinimize => '最小化窗口';
+
+  @override
+  String get windowCloseMinimizeSubtitle => '窗口最小化到任务栏，继续播放。';
+
+  @override
+  String get windowCloseMinimizeSubtitleMac => '窗口最小化到程序坞，继续播放。';
+
+  @override
+  String get windowCloseQuit => '退出 Bloomee';
+
+  @override
+  String get windowCloseQuitSubtitle => '停止播放并完全关闭应用。';
+
+  @override
+  String get windowTrayUnavailable => '没有可用的系统托盘，关闭时将改为最小化窗口。';
+
+  @override
+  String get windowTrayMenuSection => '托盘菜单';
+
+  @override
+  String get windowTrayFootnote => '单击托盘图标返回 Bloomee，右键单击可控制播放。';
+
+  @override
+  String get windowTrayFootnoteMac => '单击菜单栏图标可控制播放或返回 Bloomee。';
+
+  @override
+  String get windowTrayFootnoteLinux =>
+      '打开托盘图标菜单可控制播放。在 GNOME 中，托盘图标需要 AppIndicator 扩展。';
+
+  @override
+  String get trayNothingPlaying => '未在播放';
+
+  @override
+  String get trayPlay => '播放';
+
+  @override
+  String get trayPause => '暂停';
+
+  @override
+  String get trayNext => '下一首';
+
+  @override
+  String get trayPrevious => '上一首';
+
+  @override
+  String get trayShowWindow => '显示 Bloomee';
+
+  @override
+  String get trayHideWindow => '隐藏 Bloomee';
+
+  @override
+  String get trayQuit => '退出 Bloomee';
+
+  @override
+  String get feedKindAnnouncement => '动态';
+
+  @override
+  String get feedKindApp => '新应用';
+
+  @override
+  String get feedKindForm => '报名';
+
+  @override
+  String get feedKindNotice => '重要';
+
+  @override
+  String get feedKindUpdate => '更新';
+
+  @override
+  String feedUpdateTitle(String version) {
+    return 'Bloomee $version 已发布';
+  }
+
+  @override
+  String get feedUpdateBody => '查看新功能并下载。';
+
+  @override
+  String get feedUpdateAction => '查看更新';
+
+  @override
+  String get feedOpen => '打开';
+
+  @override
+  String get feedDismiss => '忽略';
+
+  @override
+  String get feedNew => '新';
+
+  @override
+  String get feedDraft => '草稿';
+
+  @override
+  String get feedPreview => '预览草稿';
+
+  @override
+  String get feedEmpty => '已全部查看';
+
+  @override
+  String get feedEmptySubtitle => '动态、新应用和更新会显示在这里。';
+
+  @override
+  String get settingsNotifications => '更新与动态';
+
+  @override
+  String get settingsNotificationsSubtitle => '更新提醒、动态和公告';
+
+  @override
+  String get feedSection => '动态与公告';
+
+  @override
+  String get feedOnHome => '在首页显示';
+
+  @override
+  String get feedOnHomeSubtitle => '用小卡片显示动态和新应用。重要通知始终显示。';
 }

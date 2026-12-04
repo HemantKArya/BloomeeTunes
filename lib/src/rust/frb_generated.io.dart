@@ -4,9 +4,11 @@
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
 import 'api/bridge.dart';
+import 'api/discord.dart';
 import 'api/downloader.dart';
 import 'api/downloader/types.dart';
 import 'api/local_music.dart';
+import 'api/matching.dart';
 import 'api/plugin/commands.dart';
 import 'api/plugin/events.dart';
 import 'api/plugin/manifest.dart';
@@ -103,6 +105,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
           dynamic raw);
 
   @protected
+  RustStreamSink<DiscordStatus> dco_decode_StreamSink_discord_status_Sse(
+      dynamic raw);
+
+  @protected
   RustStreamSink<DownloadManagerEvent>
       dco_decode_StreamSink_download_manager_event_Sse(dynamic raw);
 
@@ -170,6 +176,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
       dynamic raw);
 
   @protected
+  DiscordActivity dco_decode_box_autoadd_discord_activity(dynamic raw);
+
+  @protected
+  DiscordProgress dco_decode_box_autoadd_discord_progress(dynamic raw);
+
+  @protected
+  DiscordUser dco_decode_box_autoadd_discord_user(dynamic raw);
+
+  @protected
   DownloadTaskSnapshot dco_decode_box_autoadd_download_task_snapshot(
       dynamic raw);
 
@@ -193,6 +208,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   LyricsProviderCommand dco_decode_box_autoadd_lyrics_provider_command(
       dynamic raw);
+
+  @protected
+  MatchTrack dco_decode_box_autoadd_match_track(dynamic raw);
 
   @protected
   PagedAlbums dco_decode_box_autoadd_paged_albums(dynamic raw);
@@ -266,6 +284,30 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ContentSearchFilter dco_decode_content_search_filter(dynamic raw);
 
   @protected
+  DiscordActivity dco_decode_discord_activity(dynamic raw);
+
+  @protected
+  DiscordActivityKind dco_decode_discord_activity_kind(dynamic raw);
+
+  @protected
+  DiscordButton dco_decode_discord_button(dynamic raw);
+
+  @protected
+  DiscordConnectionState dco_decode_discord_connection_state(dynamic raw);
+
+  @protected
+  DiscordProgress dco_decode_discord_progress(dynamic raw);
+
+  @protected
+  DiscordStatus dco_decode_discord_status(dynamic raw);
+
+  @protected
+  DiscordStatusDisplay dco_decode_discord_status_display(dynamic raw);
+
+  @protected
+  DiscordUser dco_decode_discord_user(dynamic raw);
+
+  @protected
   DownloadManagerEvent dco_decode_download_manager_event(dynamic raw);
 
   @protected
@@ -325,6 +367,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ChartSummary> dco_decode_list_chart_summary(dynamic raw);
 
   @protected
+  List<DiscordButton> dco_decode_list_discord_button(dynamic raw);
+
+  @protected
   List<DownloadTaskSnapshot> dco_decode_list_download_task_snapshot(
       dynamic raw);
 
@@ -344,7 +389,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<LyricsToken> dco_decode_list_lyrics_token(dynamic raw);
 
   @protected
+  List<MatchTrack> dco_decode_list_match_track(dynamic raw);
+
+  @protected
   List<MediaItem> dco_decode_list_media_item(dynamic raw);
+
+  @protected
+  Float64List dco_decode_list_prim_f_64_strict(dynamic raw);
 
   @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
@@ -399,6 +450,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Manifest dco_decode_manifest(dynamic raw);
 
   @protected
+  MatchTrack dco_decode_match_track(dynamic raw);
+
+  @protected
   MediaItem dco_decode_media_item(dynamic raw);
 
   @protected
@@ -417,6 +471,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Artwork? dco_decode_opt_box_autoadd_artwork(dynamic raw);
+
+  @protected
+  DiscordActivity? dco_decode_opt_box_autoadd_discord_activity(dynamic raw);
+
+  @protected
+  DiscordProgress? dco_decode_opt_box_autoadd_discord_progress(dynamic raw);
+
+  @protected
+  DiscordUser? dco_decode_opt_box_autoadd_discord_user(dynamic raw);
 
   @protected
   Lyrics? dco_decode_opt_box_autoadd_lyrics(dynamic raw);
@@ -611,6 +674,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
           SseDeserializer deserializer);
 
   @protected
+  RustStreamSink<DiscordStatus> sse_decode_StreamSink_discord_status_Sse(
+      SseDeserializer deserializer);
+
+  @protected
   RustStreamSink<DownloadManagerEvent>
       sse_decode_StreamSink_download_manager_event_Sse(
           SseDeserializer deserializer);
@@ -678,6 +745,17 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
       SseDeserializer deserializer);
 
   @protected
+  DiscordActivity sse_decode_box_autoadd_discord_activity(
+      SseDeserializer deserializer);
+
+  @protected
+  DiscordProgress sse_decode_box_autoadd_discord_progress(
+      SseDeserializer deserializer);
+
+  @protected
+  DiscordUser sse_decode_box_autoadd_discord_user(SseDeserializer deserializer);
+
+  @protected
   DownloadTaskSnapshot sse_decode_box_autoadd_download_task_snapshot(
       SseDeserializer deserializer);
 
@@ -703,6 +781,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   LyricsProviderCommand sse_decode_box_autoadd_lyrics_provider_command(
       SseDeserializer deserializer);
+
+  @protected
+  MatchTrack sse_decode_box_autoadd_match_track(SseDeserializer deserializer);
 
   @protected
   PagedAlbums sse_decode_box_autoadd_paged_albums(SseDeserializer deserializer);
@@ -788,6 +869,33 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
       SseDeserializer deserializer);
 
   @protected
+  DiscordActivity sse_decode_discord_activity(SseDeserializer deserializer);
+
+  @protected
+  DiscordActivityKind sse_decode_discord_activity_kind(
+      SseDeserializer deserializer);
+
+  @protected
+  DiscordButton sse_decode_discord_button(SseDeserializer deserializer);
+
+  @protected
+  DiscordConnectionState sse_decode_discord_connection_state(
+      SseDeserializer deserializer);
+
+  @protected
+  DiscordProgress sse_decode_discord_progress(SseDeserializer deserializer);
+
+  @protected
+  DiscordStatus sse_decode_discord_status(SseDeserializer deserializer);
+
+  @protected
+  DiscordStatusDisplay sse_decode_discord_status_display(
+      SseDeserializer deserializer);
+
+  @protected
+  DiscordUser sse_decode_discord_user(SseDeserializer deserializer);
+
+  @protected
   DownloadManagerEvent sse_decode_download_manager_event(
       SseDeserializer deserializer);
 
@@ -856,6 +964,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
       SseDeserializer deserializer);
 
   @protected
+  List<DiscordButton> sse_decode_list_discord_button(
+      SseDeserializer deserializer);
+
+  @protected
   List<DownloadTaskSnapshot> sse_decode_list_download_task_snapshot(
       SseDeserializer deserializer);
 
@@ -877,7 +989,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<LyricsToken> sse_decode_list_lyrics_token(SseDeserializer deserializer);
 
   @protected
+  List<MatchTrack> sse_decode_list_match_track(SseDeserializer deserializer);
+
+  @protected
   List<MediaItem> sse_decode_list_media_item(SseDeserializer deserializer);
+
+  @protected
+  Float64List sse_decode_list_prim_f_64_strict(SseDeserializer deserializer);
 
   @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
@@ -936,6 +1054,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Manifest sse_decode_manifest(SseDeserializer deserializer);
 
   @protected
+  MatchTrack sse_decode_match_track(SseDeserializer deserializer);
+
+  @protected
   MediaItem sse_decode_media_item(SseDeserializer deserializer);
 
   @protected
@@ -955,6 +1076,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Artwork? sse_decode_opt_box_autoadd_artwork(SseDeserializer deserializer);
+
+  @protected
+  DiscordActivity? sse_decode_opt_box_autoadd_discord_activity(
+      SseDeserializer deserializer);
+
+  @protected
+  DiscordProgress? sse_decode_opt_box_autoadd_discord_progress(
+      SseDeserializer deserializer);
+
+  @protected
+  DiscordUser? sse_decode_opt_box_autoadd_discord_user(
+      SseDeserializer deserializer);
 
   @protected
   Lyrics? sse_decode_opt_box_autoadd_lyrics(SseDeserializer deserializer);
@@ -1161,6 +1294,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
           PluginManager self, SseSerializer serializer);
 
   @protected
+  void sse_encode_StreamSink_discord_status_Sse(
+      RustStreamSink<DiscordStatus> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_StreamSink_download_manager_event_Sse(
       RustStreamSink<DownloadManagerEvent> self, SseSerializer serializer);
 
@@ -1226,6 +1363,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
       ContentResolverCommand self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_discord_activity(
+      DiscordActivity self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_discord_progress(
+      DiscordProgress self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_discord_user(
+      DiscordUser self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_download_task_snapshot(
       DownloadTaskSnapshot self, SseSerializer serializer);
 
@@ -1251,6 +1400,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_lyrics_provider_command(
       LyricsProviderCommand self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_match_track(
+      MatchTrack self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_paged_albums(
@@ -1338,6 +1491,35 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
       ContentSearchFilter self, SseSerializer serializer);
 
   @protected
+  void sse_encode_discord_activity(
+      DiscordActivity self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_discord_activity_kind(
+      DiscordActivityKind self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_discord_button(DiscordButton self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_discord_connection_state(
+      DiscordConnectionState self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_discord_progress(
+      DiscordProgress self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_discord_status(DiscordStatus self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_discord_status_display(
+      DiscordStatusDisplay self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_discord_user(DiscordUser self, SseSerializer serializer);
+
+  @protected
   void sse_encode_download_manager_event(
       DownloadManagerEvent self, SseSerializer serializer);
 
@@ -1410,6 +1592,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
       List<ChartSummary> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_discord_button(
+      List<DiscordButton> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_download_task_snapshot(
       List<DownloadTaskSnapshot> self, SseSerializer serializer);
 
@@ -1434,8 +1620,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
       List<LyricsToken> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_match_track(
+      List<MatchTrack> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_media_item(
       List<MediaItem> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_prim_f_64_strict(
+      Float64List self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_prim_u_8_strict(
@@ -1499,6 +1693,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_manifest(Manifest self, SseSerializer serializer);
 
   @protected
+  void sse_encode_match_track(MatchTrack self, SseSerializer serializer);
+
+  @protected
   void sse_encode_media_item(MediaItem self, SseSerializer serializer);
 
   @protected
@@ -1520,6 +1717,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_artwork(
       Artwork? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_discord_activity(
+      DiscordActivity? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_discord_progress(
+      DiscordProgress? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_discord_user(
+      DiscordUser? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_lyrics(
