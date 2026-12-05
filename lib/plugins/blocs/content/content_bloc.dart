@@ -48,6 +48,7 @@ class ContentBloc extends Bloc<ContentEvent, ContentState> {
     on<ClearSearch>(_onClearSearch);
     on<ClearDetails>(_onClearDetails);
     on<ClearHomeSections>(_onClearHomeSections);
+    on<SetPluginStorage>(_onSetPluginStorage);
   }
 
   /// switchMap for search events: cancel the previous search request when a
@@ -966,6 +967,25 @@ class ContentBloc extends Bloc<ContentEvent, ContentState> {
       loadingHomeSectionIds: const [],
       clearError: true,
     ));
+  }
+
+  Future<void> _onSetPluginStorage(
+    SetPluginStorage event,
+    Emitter<ContentState> emit,
+  ) async {
+    try {
+      await _pluginService.execute(
+        pluginId: event.pluginId,
+        request: PluginRequest.contentResolver(
+          ContentResolverCommand.setPluginStorage(
+            key: event.key,
+            value: event.value,
+          ),
+        ),
+      );
+    } catch (e, stack) {
+      log('SetPluginStorage error', error: e, stackTrace: stack, name: 'ContentBloc');
+    }
   }
 
   // ── Helpers ────────────────────────────────────────────────────────────────

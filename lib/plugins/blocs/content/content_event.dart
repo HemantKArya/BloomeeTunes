@@ -144,3 +144,15 @@ class ClearDetails extends ContentEvent {
 class ClearHomeSections extends ContentEvent {
   const ClearHomeSections();
 }
+
+/// Set a key-value pair in plugin storage.
+class SetPluginStorage extends ContentEvent {
+  final String pluginId;
+  final String key;
+  final String value;
+  const SetPluginStorage({
+    required this.pluginId,
+    required this.key,
+    required this.value,
+  });
+}

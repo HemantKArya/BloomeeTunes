@@ -871,6 +871,8 @@ extension ContentResolverCommandPatterns on ContentResolverCommand {
       case ContentResolverCommand_GetSegmentsForTrack()
           when getSegmentsForTrack != null:
         return getSegmentsForTrack(_that);
+      case ContentResolverCommand_SetPluginStorage() when setPluginStorage != null:
+        return setPluginStorage(_that);
       case _:
         return orElse();
     }
@@ -915,6 +917,8 @@ extension ContentResolverCommandPatterns on ContentResolverCommand {
     required TResult Function(ContentResolverCommand_LoadMore value) loadMore,
     required TResult Function(ContentResolverCommand_GetSegmentsForTrack value)
         getSegmentsForTrack,
+    required TResult Function(ContentResolverCommand_SetPluginStorage value)
+        setPluginStorage,
   }) {
     final _that = this;
     switch (_that) {
@@ -944,6 +948,8 @@ extension ContentResolverCommandPatterns on ContentResolverCommand {
         return loadMore(_that);
       case ContentResolverCommand_GetSegmentsForTrack():
         return getSegmentsForTrack(_that);
+      case ContentResolverCommand_SetPluginStorage():
+        return setPluginStorage(_that);
     }
   }
 
@@ -984,6 +990,8 @@ extension ContentResolverCommandPatterns on ContentResolverCommand {
     TResult? Function(ContentResolverCommand_LoadMore value)? loadMore,
     TResult? Function(ContentResolverCommand_GetSegmentsForTrack value)?
         getSegmentsForTrack,
+    TResult? Function(ContentResolverCommand_SetPluginStorage value)?
+        setPluginStorage,
   }) {
     final _that = this;
     switch (_that) {
@@ -1022,6 +1030,8 @@ extension ContentResolverCommandPatterns on ContentResolverCommand {
       case ContentResolverCommand_GetSegmentsForTrack()
           when getSegmentsForTrack != null:
         return getSegmentsForTrack(_that);
+      case ContentResolverCommand_SetPluginStorage() when setPluginStorage != null:
+        return setPluginStorage(_that);
       case _:
         return null;
     }
@@ -1056,6 +1066,7 @@ extension ContentResolverCommandPatterns on ContentResolverCommand {
     TResult Function()? getHomeSections,
     TResult Function(String id, String moreLink)? loadMore,
     TResult Function(String id)? getSegmentsForTrack,
+    TResult Function(String key, String value)? setPluginStorage,
     required TResult orElse(),
   }) {
     final _that = this;
@@ -1095,6 +1106,8 @@ extension ContentResolverCommandPatterns on ContentResolverCommand {
       case ContentResolverCommand_GetSegmentsForTrack()
           when getSegmentsForTrack != null:
         return getSegmentsForTrack(_that.id);
+      case ContentResolverCommand_SetPluginStorage() when setPluginStorage != null:
+        return setPluginStorage(_that.key, _that.value);
       case _:
         return orElse();
     }
@@ -1130,6 +1143,7 @@ extension ContentResolverCommandPatterns on ContentResolverCommand {
     required TResult Function() getHomeSections,
     required TResult Function(String id, String moreLink) loadMore,
     required TResult Function(String id) getSegmentsForTrack,
+    required TResult Function(String key, String value) setPluginStorage,
   }) {
     final _that = this;
     switch (_that) {
@@ -1159,6 +1173,8 @@ extension ContentResolverCommandPatterns on ContentResolverCommand {
         return loadMore(_that.id, _that.moreLink);
       case ContentResolverCommand_GetSegmentsForTrack():
         return getSegmentsForTrack(_that.id);
+      case ContentResolverCommand_SetPluginStorage():
+        return setPluginStorage(_that.key, _that.value);
     }
   }
 
@@ -1191,6 +1207,7 @@ extension ContentResolverCommandPatterns on ContentResolverCommand {
     TResult? Function()? getHomeSections,
     TResult? Function(String id, String moreLink)? loadMore,
     TResult? Function(String id)? getSegmentsForTrack,
+    TResult? Function(String key, String value)? setPluginStorage,
   }) {
     final _that = this;
     switch (_that) {
@@ -1229,10 +1246,13 @@ extension ContentResolverCommandPatterns on ContentResolverCommand {
       case ContentResolverCommand_GetSegmentsForTrack()
           when getSegmentsForTrack != null:
         return getSegmentsForTrack(_that.id);
+      case ContentResolverCommand_SetPluginStorage() when setPluginStorage != null:
+        return setPluginStorage(_that.key, _that.value);
       case _:
         return null;
     }
   }
+}
 }
 
 /// @nodoc

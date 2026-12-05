@@ -86,6 +86,10 @@ sealed class ContentResolverCommand with _$ContentResolverCommand {
   const factory ContentResolverCommand.getSegmentsForTrack({
     required String id,
   }) = ContentResolverCommand_GetSegmentsForTrack;
+  const factory ContentResolverCommand.setPluginStorage({
+    required String key,
+    required String value,
+  }) = ContentResolverCommand_SetPluginStorage;
 }
 
 enum ContentSearchFilter {
