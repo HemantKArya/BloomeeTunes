@@ -309,6 +309,10 @@ impl Plugin for ContentResolverPluginAdapter {
                     // Return empty list; segment data is expected from dedicated sources.
                     Ok(PluginResponse::Segments(vec![]))
                 }
+                ContentResolverCommand::SetPluginStorage { key, value } => {
+                    state.store.data_mut().storage_set(key, value);
+                    Ok(PluginResponse::Ack)
+                }
             }?;
 
             // Stamp all entity IDs with "pluginId::" prefix before crossing the FRB boundary.

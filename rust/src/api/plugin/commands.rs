@@ -64,6 +64,10 @@ pub enum ContentResolverCommand {
     GetSegmentsForTrack {
         id: String,
     },
+    SetPluginStorage {
+        key: String,
+        value: String,
+    },
 }
 
 #[frb(mirror(ContentSearchFilter))]

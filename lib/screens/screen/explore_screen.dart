@@ -146,6 +146,21 @@ class _ExploreScreenState extends State<ExploreScreen> {
           listenWhen: (a, b) => a.lFMPicks != b.lFMPicks,
           listener: (context, _) => _loadLastFm(force: true),
         ),
+        BlocListener<SettingsCubit, SettingsState>(
+          listenWhen: (a, b) => a.countryCode != b.countryCode,
+          listener: (context, settings) {
+            final plugins = context.read<PluginBloc>().state;
+            for (final plugin in plugins.loadedContentResolvers) {
+              _home.add(SetPluginStorage(
+                pluginId: plugin.manifest.id,
+                key: 'country',
+                value: settings.countryCode,
+              ));
+            }
+            _home.add(const ClearHomeSections());
+            _loadHomeSections();
+          },
+        ),
         BlocListener<PluginBloc, PluginState>(
           listenWhen: (a, b) =>
               a.loadedContentResolvers != b.loadedContentResolvers ||
