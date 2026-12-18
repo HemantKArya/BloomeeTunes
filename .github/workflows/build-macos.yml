@@ -1,0 +1,124 @@
+name: "Build macOS DMG"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: '3.47.7'
+
+jobs:
+  build-macos:
+    name: Build macOS DMG
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: System Info
+        run: |
+          sw_vers
+          uname -m
+          xcodebuild -version
+          which pod && pod --version || echo "pod missing"
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Setup Rust Toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - name: Enable macOS Desktop & Install Dependencies
+        run: |
+          flutter --version
+          rustc --version
+          cargo --version
+          rustup target list --installed
+          flutter config --enable-macos-desktop
+          flutter pub get --enforce-lockfile
+
+      - name: Extract Version
+        run: |
+          VERSION=$(awk '/^version:/ { split($2, parts, "+"); print parts[1]; exit }' pubspec.yaml)
+          test -n "$VERSION"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "Version: $VERSION"
+
+      - name: Build macOS Release App
+        run: |
+          flutter build macos --release --build-number "$GITHUB_RUN_NUMBER" --verbose 2>&1 | tee /tmp/flutter_build_macos.log
+
+      - name: Inspect & Sign App Bundle
+        run: |
+          APP_PATH=$(find build/macos/Build/Products/Release -maxdepth 1 -name "*.app" | head -n 1)
+          test -d "$APP_PATH"
+          echo "Built app: $APP_PATH"
+          ls -la "$APP_PATH/Contents"
+          ls -la "$APP_PATH/Contents/MacOS"
+          EXEC_NAME=$(/usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$APP_PATH/Contents/Info.plist")
+          ARCHS=$(lipo -archs "$APP_PATH/Contents/MacOS/$EXEC_NAME")
+          echo "Executable: $EXEC_NAME"
+          echo "Archs: $ARCHS"
+          echo "APP_PATH=$APP_PATH" >> "$GITHUB_ENV"
+          echo "EXEC_NAME=$EXEC_NAME" >> "$GITHUB_ENV"
+          if echo "$ARCHS" | grep -q "arm64" && echo "$ARCHS" | grep -q "x86_64"; then
+            echo "ARCH_TAG=universal" >> "$GITHUB_ENV"
+          else
+            echo "ARCH_TAG=$(echo "$ARCHS" | tr ' ' '_')" >> "$GITHUB_ENV"
+          fi
+          echo "--- Current signature & entitlements ---"
+          codesign -dvvv "$APP_PATH" 2>&1 || true
+          codesign -d --entitlements :- "$APP_PATH" 2>&1 || true
+          codesign --verify --deep --strict --verbose=2 "$APP_PATH" 2>&1 || {
+            echo "Re-signing nested code and app bundle ad-hoc with entitlements..."
+            find "$APP_PATH/Contents/Frameworks" -depth \( -name "*.framework" -o -name "*.dylib" -o -name "*.so" \) -exec codesign --force --sign - {} \; 2>/dev/null || true
+            codesign --force --sign - --entitlements macos/Runner/Release.entitlements "$APP_PATH"
+            codesign --verify --deep --strict --verbose=2 "$APP_PATH"
+          }
+
+      - name: Package DMG
+        run: |
+          mkdir -p dist
+          STAGING="/tmp/bloomee_dmg_staging"
+          rm -rf "$STAGING"
+          mkdir -p "$STAGING"
+          ditto "$APP_PATH" "$STAGING/Bloomee.app"
+          ln -s /Applications "$STAGING/Applications"
+          DMG_NAME="bloomee_tunes_macos_${ARCH_TAG}_v${VERSION}+${GITHUB_RUN_NUMBER}.dmg"
+          DMG_PATH="dist/$DMG_NAME"
+          hdiutil create \
+            -volname "Bloomee" \
+            -srcfolder "$STAGING" \
+            -ov \
+            -format UDZO \
+            "$DMG_PATH"
+          rm -rf "$STAGING"
+          ls -lh "$DMG_PATH"
+          shasum -a 256 "$DMG_PATH"
+          echo "DMG_NAME=$DMG_NAME" >> "$GITHUB_ENV"
+
+      - name: Upload DMG Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Bloomee-macOS-DMG
+          path: dist/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+
+      - name: Upload Build Log (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flutter-build-macos-log
+          path: /tmp/flutter_build_macos.log
+          if-no-files-found: ignore
