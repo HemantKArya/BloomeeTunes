@@ -15,7 +15,7 @@ env:
 jobs:
   build-macos:
     name: Build macOS DMG
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 45
     steps:
       - name: Checkout Repository
