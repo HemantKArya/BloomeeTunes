@@ -93,6 +93,13 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
     ::DispatchMessage(&msg);
   }
 
+  // Tray Quit posts WM_QUIT directly, bypassing WM_DESTROY. Release
+  // Flutter and its COM-backed plugins while the apartment is still live.
+  if (window.GetHandle() != nullptr) {
+    // Return focus to the shell before synchronous plugin teardown.
+    ::ShowWindow(window.GetHandle(), SW_HIDE);
+    window.Destroy();
+  }
   ::CoUninitialize();
   if (instance_mutex != nullptr) ::CloseHandle(instance_mutex);
   return EXIT_SUCCESS;

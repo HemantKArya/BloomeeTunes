@@ -146,6 +146,26 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('only the slide ticks while the player is moving',
+      (tester) async {
+    final overlay = await mount(tester);
+    overlay.showPlayer();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    bool playerTicks() =>
+        TickerMode.valuesOf(tester.element(find.byType(AudioPlayerView)))
+            .enabled;
+    expect(playerTicks(), isFalse);
+    await finishTransition(tester);
+    expect(playerTicks(), isTrue);
+    overlay.hidePlayer();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    expect(playerTicks(), isFalse);
+    await finishTransition(tester);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('reduced motion switches immediately and releases snapshots',
       (tester) async {
     final overlay = await mount(tester, disableAnimations: true);

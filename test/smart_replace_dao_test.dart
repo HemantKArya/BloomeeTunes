@@ -23,9 +23,9 @@ void main() {
 
   setUpAll(initializeTestIsar);
   setUp(() async {
-    root = await Directory.systemTemp.createTemp('bloomee_smart_replace_');
+    root = await createDatabaseTemp('bloomee_smart_replace_');
     database = await Isar.open(DBProvider.schemas,
-        directory: root.path, name: 'test', inspector: false);
+        directory: root.path, name: testDatabaseName(root), inspector: false);
     final db = Future.value(database);
     playlists = PlaylistDAO(db, TrackDAO(db));
   });

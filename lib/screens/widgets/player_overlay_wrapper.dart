@@ -163,9 +163,10 @@ class _PlayerOverlayWrapperState extends State<PlayerOverlayWrapper>
                 child: ExcludeFocus(
                   excluding: !_requested,
                   child: TickerMode(
-                    enabled: _rendered,
+                    // The slide has its own ticker above this subtree.
+                    enabled: _immersive,
                     child: PlayerViewActivity(
-                      active: _rendered,
+                      active: _immersive,
                       child: ImmersiveCaption(
                         enabled: _immersive,
                         child: SlideTransition(

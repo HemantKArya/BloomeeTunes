@@ -76,10 +76,9 @@ packages:
   audio_service_win:
     dependency: "direct main"
     description:
-      name: audio_service_win
-      sha256: "8da189ff9d58c4ec86a73aa7a0b3e631fffbae9b58cd4ef3f4beb3aa957dfadc"
-      url: "https://pub.dev"
-    source: hosted
+      path: "packages/audio_service_win"
+      relative: true
+    source: path
     version: "0.1.0"
   audio_session:
     dependency: "direct main"

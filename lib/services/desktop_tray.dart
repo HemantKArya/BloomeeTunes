@@ -112,7 +112,7 @@ abstract final class DesktopTray {
 
     try {
       await trayManager.setContextMenu(menu);
-      if (!Platform.isLinux) {
+      if (_available && !Platform.isLinux) {
         // Windows limits tooltips to 127 characters.
         final tip = nowPlaying == null ? 'Bloomee' : 'Bloomee\n$nowPlaying';
         await trayManager
