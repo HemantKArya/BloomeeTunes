@@ -1,3 +1,8 @@
+import 'dart:io';
+
+import 'package:Bloomee/screens/widgets/window_frame.dart';
+import 'package:Bloomee/services/desktop_window.dart';
+import 'package:flutter/services.dart';
 import 'package:Bloomee/blocs/media_player/bloomee_player_cubit.dart';
 import 'package:Bloomee/blocs/mini_player/mini_player_cubit.dart';
 import 'package:Bloomee/blocs/player_overlay/player_overlay_cubit.dart';
@@ -21,7 +26,9 @@ void main() {
   }
 
   Future<PlayerOverlayCubit> mount(WidgetTester tester,
-      {bool initiallyVisible = false, bool disableAnimations = false}) async {
+      {bool initiallyVisible = false,
+      bool disableAnimations = false,
+      bool framed = false}) async {
     final player = TestMusicPlayer();
     // No palette/network work is needed for these lifecycle tests.
     player.mediaItem.add(player.mediaItem.value!.copyWith(artUri: null));
@@ -48,7 +55,7 @@ void main() {
     tester.view.physicalSize = const Size(1580, 880);
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
-    await tester.pumpWidget(MultiBlocProvider(
+    final app = MultiBlocProvider(
       providers: [
         BlocProvider.value(value: playerCubit),
         BlocProvider.value(value: mini),
@@ -66,10 +73,44 @@ void main() {
         // overlay must not rely on a navigation-shell rebuild to open.
         home: const PlayerOverlayWrapper(child: _AnimatedLibrary()),
       ),
-    ));
+    );
+    await tester.pumpWidget(framed ? WindowFrame(child: app) : app);
     await tester.pump();
     return overlay;
   }
+
+  testWidgets('desktop player slides without resizing the app or caption',
+      (tester) async {
+    const channel = MethodChannel('window_manager');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel, (call) async => call.method == 'isFocused');
+    await DesktopWindow.initialize();
+    expect(DesktopWindow.isCustomFrame, isTrue);
+    final overlay = await mount(tester, framed: true);
+    await tester.pump(const Duration(milliseconds: 160));
+    await tester.pump();
+    final shell = find.byType(PlayerOverlayWrapper);
+    final player = find.byType(AudioPlayerView, skipOffstage: false);
+    final bounds = tester.getRect(shell);
+    expect(bounds.top, WindowFrame.captionHeight);
+    final maximize = tester.getRect(find.byTooltip('Maximize'));
+    for (final visible in [true, false]) {
+      if (visible) {
+        overlay.showPlayer();
+      } else {
+        overlay.hidePlayer();
+      }
+      for (var frame = 0; frame < 30; frame++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(tester.getRect(shell), bounds);
+        expect(tester.getSize(player), bounds.size);
+        expect(tester.getRect(find.byTooltip('Maximize')), maximize);
+        expect(MediaQuery.paddingOf(tester.element(shell)).top, 0);
+      }
+      if (visible) expect(tester.getRect(player), bounds);
+    }
+    await tester.pumpWidget(const SizedBox());
+  }, skip: !Platform.isWindows);
 
   testWidgets('first open works without rebuilding the navigation shell',
       (tester) async {
