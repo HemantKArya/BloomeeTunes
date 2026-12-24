@@ -54,6 +54,7 @@ class FeedCard extends StatelessWidget {
   final VoidCallback? onAction;
 
   /// The action opens a page outside the app (browser, store).
+  final bool promotion;
   final bool external;
   final VoidCallback? onDismiss;
   final bool isNew;
@@ -69,6 +70,7 @@ class FeedCard extends StatelessWidget {
     this.icon,
     this.actionLabel,
     this.onAction,
+    this.promotion = false,
     this.external = true,
     this.onDismiss,
     this.isNew = false,
@@ -77,13 +79,14 @@ class FeedCard extends StatelessWidget {
   });
 
   factory FeedCard.item(BuildContext context, FeedItem item,
-      {bool isNew = false}) {
+      {bool isNew = false, bool home = false}) {
     final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context);
     final cubit = context.read<NotificationCubit>();
     final hasLink = cubit.actionUrl(item) != null;
     return FeedCard(
-      key: ValueKey(item.id),
+      key: ValueKey(home ? 'home-${item.id}' : item.id),
+      promotion: item.kind == FeedKind.app,
       style: FeedStyle.of(item.kind, l10n),
       title: item.title.resolve(locale),
       body: item.body?.resolve(locale),
@@ -92,16 +95,111 @@ class FeedCard extends StatelessWidget {
       actionLabel:
           hasLink ? item.actionLabel?.resolve(locale) ?? l10n.feedOpen : null,
       onAction: hasLink ? () => openFeedAction(context, item) : null,
-      onDismiss: () => cubit.dismiss(item),
+      onDismiss:
+          home ? () => cubit.closeHomeCard(item) : () => cubit.dismiss(item),
       isNew: isNew,
       urgent: item.urgent,
       draft: item.draft,
     );
   }
 
+  Widget _promotion(AppLocalizations l10n) {
+    final ink = Default_Theme.primaryColor1;
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 620),
+        child: Material(
+          color: ink.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(20),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 4, 8),
+                child: Row(children: [
+                  FeedIcon(style: style, size: 32, url: icon),
+                  const SizedBox(width: 10),
+                  Expanded(
+                      child: Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                        Text(style.label,
+                            style: Default_Theme.secondoryTextStyleMedium
+                                .copyWith(color: ink, fontSize: 13)),
+                        if (isNew)
+                          _Tag(l10n.feedNew, Default_Theme.accentColor2),
+                        if (draft)
+                          _Tag(l10n.feedDraft, Default_Theme.primaryColor2),
+                      ])),
+                  if (onDismiss != null)
+                    IconButton(
+                        tooltip: l10n.feedDismiss,
+                        icon: const Icon(MingCute.close_line),
+                        color: ink,
+                        onPressed: onDismiss),
+                ]),
+              ),
+              if (image != null)
+                CachedNetworkImage(
+                  imageUrl: image!,
+                  fit: BoxFit.fitWidth,
+                  placeholder: (_, __) => const AspectRatio(aspectRatio: 2),
+                  errorWidget: (_, __, ___) => const SizedBox.shrink(),
+                ),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(title,
+                          style: Default_Theme.secondoryTextStyleMedium
+                              .copyWith(
+                                  color: ink,
+                                  fontSize: 19,
+                                  fontWeight: FontWeight.w700,
+                                  height: 1.2)),
+                      if (body != null) ...[
+                        const SizedBox(height: 6),
+                        Text(body!,
+                            style: Default_Theme.secondoryTextStyle.copyWith(
+                                color: ink.withValues(alpha: 0.78),
+                                fontSize: 14,
+                                height: 1.4)),
+                      ],
+                      if (onAction != null && actionLabel != null) ...[
+                        const SizedBox(height: 16),
+                        FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                              backgroundColor: ink,
+                              foregroundColor: Default_Theme.themeColor,
+                              textStyle: Default_Theme.secondoryTextStyleMedium
+                                  .copyWith(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700),
+                              minimumSize: const Size(0, 48)),
+                          onPressed: onAction,
+                          iconAlignment: IconAlignment.end,
+                          icon: const Icon(MingCute.arrow_right_up_line,
+                              size: 17),
+                          label:
+                              Text(actionLabel!, textAlign: TextAlign.center),
+                        ),
+                      ],
+                    ]),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    if (promotion) return _promotion(l10n);
     final accent = style.color;
     return Container(
       decoration: BoxDecoration(
@@ -251,6 +349,8 @@ class _HomeCardBody extends StatelessWidget {
     final cubit = context.read<NotificationCubit>();
     final style = FeedStyle.of(item.kind, l10n);
     final hasLink = cubit.actionUrl(item) != null;
+    if (item.kind == FeedKind.app)
+      return FeedCard.item(context, item, home: true);
     final body = item.body?.resolve(locale);
 
     return Container(
