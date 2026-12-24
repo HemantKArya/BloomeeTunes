@@ -67,9 +67,7 @@ dependencies:
   media_kit: ^1.2.6 
   media_kit_libs_audio: ^1.0.7 
   audio_service_mpris: ^0.2.0
-  # Local 0.1.0 with safe messenger teardown on Windows.
-  audio_service_win:
-    path: packages/audio_service_win
+  audio_service_win: ^0.1.1
   rust_lib_Bloomee:
     path: rust_builder
   flutter_rust_bridge: 2.12.0
