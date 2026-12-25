@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:Bloomee/core/adapters/track_adapter.dart';
 import 'package:Bloomee/core/models/exported.dart' hide MediaItem;
 import 'package:Bloomee/core/models/media_playlist_model.dart';
+import 'package:Bloomee/services/player/listening_tracker.dart';
 import 'package:Bloomee/core/constants/sentinel_values.dart';
 import 'package:Bloomee/core/constants/setting_keys.dart';
 import 'package:Bloomee/core/di/service_locator.dart';
@@ -63,6 +64,7 @@ class BloomeeMusicPlayer extends BaseAudioHandler
   late QueueManager _queueManager;
   late RelatedSongsManager _relatedSongsManager;
   late RecentlyPlayedTracker _recentlyPlayedTracker;
+  late ListeningTracker _listeningTracker;
   late MediaResolverService _resolver;
   late SmartTrackReplacementService _replacements;
 
@@ -353,6 +355,10 @@ class BloomeeMusicPlayer extends BaseAudioHandler
       engine,
       () => _queueManager.currentTrack,
     );
+    _listeningTracker = ListeningTracker(
+  engine,
+  () => _queueManager.currentTrack,
+  );
   }
 
   // ─── Subscriptions ─────────────────────────────────────────────────────────
@@ -1293,6 +1299,7 @@ class BloomeeMusicPlayer extends BaseAudioHandler
     _queueManager.dispose();
     _relatedSongsManager.dispose();
     await _recentlyPlayedTracker.dispose();
+    await _listeningTracker.dispose();
 
     DiscordService.clearPresence();
     try {
