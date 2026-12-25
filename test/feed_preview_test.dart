@@ -16,6 +16,7 @@ import 'package:Bloomee/screens/widgets/feed_card.dart';
 import 'package:Bloomee/services/db/dao/settings_dao.dart';
 import 'package:Bloomee/services/feed/feed_item.dart';
 import 'package:Bloomee/services/feed/feed_service.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -97,19 +98,44 @@ void main() {
     out.createSync(recursive: true);
   });
 
-  Future<void> render(
-      WidgetTester tester, String name, String feedPath) async {
-    tester.view.physicalSize = const Size(1240, 1800);
+  Future<void> render(WidgetTester tester, String name, String feedPath,
+      {String platform = "windows"}) async {
+    tester.view.physicalSize = Size(platform == 'android' ? 750 : 1240, 1800);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
 
     late NotificationCubit cubit;
     await tester.runAsync(() async {
+      // Widget tests cannot fetch network images. Optional local copies in
+      // build/feed_preview/<id>.image and <id>.icon allow offline previews.
+      final data = jsonDecode(File(feedPath).readAsStringSync());
+      for (final item in data['items']) {
+        for (final field in ['icon', 'image']) {
+          final url = item[field];
+          if (url == null) continue;
+          final file = File('${out.path}/${item["id"]}.$field');
+          if (!file.existsSync()) {
+            item.remove(field);
+            continue;
+          }
+          final decoded = await decodeImageFromList(file.readAsBytesSync());
+          final provider = CachedNetworkImageProvider(url);
+          final ImageProvider key = ResizeImage.resizeIfNeeded(
+              field == 'icon' ? 96 : null, null, provider);
+          final cacheKey = await key.obtainKey(ImageConfiguration.empty);
+          imageCache.putIfAbsent(
+              cacheKey,
+              () => OneFrameImageStreamCompleter(
+                  Future.value(ImageInfo(image: decoded))));
+        }
+      }
+      final local = File('${out.path}/$name.preview.json')
+        ..writeAsStringSync(jsonEncode(data));
       cubit = NotificationCubit(
         settingsDao: _Settings(),
-        feed: FeedService(source: feedPath),
-        audience: () async => const FeedAudience(
-            platform: 'windows', storeBuild: false, appVersion: '3.1.1'),
+        feed: FeedService(source: local.path),
+        audience: () async => FeedAudience(
+            platform: platform, storeBuild: false, appVersion: '3.1.1'),
         checkUpdate: () async => '3.2.0+90',
         startDelay: Duration.zero,
       );
@@ -166,6 +192,10 @@ void main() {
 
   testWidgets('render ghpage/feed.json', (tester) async {
     await render(tester, 'feed', 'ghpage/feed.json');
+  }, skip: !File('ghpage/feed.json').existsSync());
+
+  testWidgets('render Android feed', (tester) async {
+    await render(tester, 'android', 'ghpage/feed.json', platform: 'android');
   }, skip: !File('ghpage/feed.json').existsSync());
 
   testWidgets('render every kind of entry', (tester) async {

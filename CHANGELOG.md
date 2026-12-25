@@ -1,3 +1,17 @@
+## [3.2.0] - 2026-12-24
+
+### Changed
+- **Equalizer**: Band gain values are now visible in the equalizer.
+- **Player Performance**: Reduced unnecessary mini-player repainting for smoother playback and transitions.
+- **French Translation**: Translated the remaining plugin manager status messages.
+
+### Fixed
+- Fixed a Windows audio crash when closing Bloomee.
+- Kept desktop window caption controls in place during player transitions.
+
+### Developer Notes
+- Switched Windows media integration to the published `audio_service_win` 0.1.1 package and isolated Isar test databases.
+
 ## [3.1.2] - 2026-11-23
 
 ### Added

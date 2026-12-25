@@ -13,6 +13,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'dart:ui' as ui;
 
+const _graphTop = 30.0;
+const _graphBottom = 44.0;
+
 const Map<String, List<double>> _kPresets = {
   'Flat': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   'Acoustic': [3, 2, 1, 0, 0, 0, 1, 2, 2, 3],
@@ -133,8 +136,9 @@ class _EqualizerViewState extends State<EqualizerView>
 
   void _onBandChanged(int index, double value) {
     setState(() {
-      _currentGains[index] = value;
-      _animStartGains[index] = value;
+      // Preserve the previous painter's values for shouldRepaint.
+      _currentGains = List<double>.of(_currentGains)..[index] = value;
+      _animStartGains = List<double>.of(_animStartGains)..[index] = value;
       _selectedPreset = _matchingPreset();
     });
     // Engine update skipped during active drag to prevent audio stutter
@@ -246,11 +250,9 @@ class _EqualizerViewState extends State<EqualizerView>
   }
 
   void _updateGainFromPan(double localY) {
-    const topPad = 30.0;
-    const bottomPad = 50.0;
-    const availableHeight = _graphHeight - topPad - bottomPad;
+    const availableHeight = _graphHeight - _graphTop - _graphBottom;
 
-    double fraction = 1.0 - ((localY - topPad) / availableHeight);
+    double fraction = 1.0 - ((localY - _graphTop) / availableHeight);
     fraction = fraction.clamp(0.0, 1.0);
     double newGain = _minGain + fraction * (_maxGain - _minGain);
 
@@ -690,10 +692,8 @@ class _InteractiveEQPainter extends CustomPainter {
     final N = targetGains.length;
     if (N == 0) return;
 
-    const topPad = 30.0;
-    const bottomPad = 44.0;
-    final availableHeight = h - topPad - bottomPad;
-    final zeroY = topPad + availableHeight / 2;
+    final availableHeight = h - _graphTop - _graphBottom;
+    final zeroY = _graphTop + availableHeight / 2;
 
     canvas.drawLine(Offset(0, zeroY), Offset(w, zeroY),
         Paint()..color = Colors.white.withValues(alpha: 0.08));
@@ -704,8 +704,8 @@ class _InteractiveEQPainter extends CustomPainter {
       final currentGain =
           ui.lerpDouble(startGains[i], targetGains[i], animValue) ?? 0.0;
       final normalized = 1.0 - ((currentGain - minGain) / (maxGain - minGain));
-      points.add(
-          Offset(x, topPad + (normalized.clamp(0.0, 1.0) * availableHeight)));
+      points.add(Offset(
+          x, _graphTop + (normalized.clamp(0.0, 1.0) * availableHeight)));
     }
 
     final curvePath = Path()..moveTo(points.first.dx, points.first.dy);
@@ -724,14 +724,14 @@ class _InteractiveEQPainter extends CustomPainter {
     }
 
     final fillPath = Path.from(curvePath)
-      ..lineTo(w, h - bottomPad)
-      ..lineTo(0, h - bottomPad)
+      ..lineTo(w, h - _graphBottom)
+      ..lineTo(0, h - _graphBottom)
       ..close();
     canvas.drawPath(
         fillPath,
         Paint()
           ..shader = ui.Gradient.linear(
-              const Offset(0, topPad), Offset(0, h - bottomPad), [
+              const Offset(0, _graphTop), Offset(0, h - _graphBottom), [
             accentColor.withValues(alpha: 0.12),
             accentColor.withValues(alpha: 0.0)
           ]));
@@ -758,6 +758,25 @@ class _InteractiveEQPainter extends CustomPainter {
         canvas.drawCircle(points[i], 3.0, Paint()..color = accentColor);
       }
 
+      final gain = ui.lerpDouble(startGains[i], targetGains[i], animValue)!;
+      final label = TextPainter(
+        text: TextSpan(
+          text: '${gain.toStringAsFixed(1)}${isDragging ? " dB" : ""}',
+          style: TextStyle(
+              color: isDragging ? accentColor : Colors.white,
+              fontSize: 11,
+              fontWeight: FontWeight.w600),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      if (isDragging || (draggingIndex == null && w / N >= 36)) {
+        label.paint(
+            canvas,
+            Offset(points[i].dx - label.width / 2,
+                points[i].dy - label.height - 12));
+      }
+      label.dispose();
+
       final tp = TextPainter(
           text: TextSpan(
               text: frequencies[i],
@@ -768,7 +787,8 @@ class _InteractiveEQPainter extends CustomPainter {
           textDirection: TextDirection.ltr)
         ..layout();
       tp.paint(
-          canvas, Offset(points[i].dx - (tp.width / 2), h - bottomPad + 14));
+          canvas, Offset(points[i].dx - (tp.width / 2), h - _graphBottom + 14));
+      tp.dispose();
     }
   }
 

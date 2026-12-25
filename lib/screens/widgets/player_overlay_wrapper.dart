@@ -4,7 +4,6 @@ import 'package:Bloomee/blocs/mini_player/mini_player_cubit.dart';
 import 'package:Bloomee/blocs/player_overlay/player_overlay_cubit.dart';
 import 'package:Bloomee/screens/screen/player_screen.dart';
 import 'package:Bloomee/screens/widgets/player_view_activity.dart';
-import 'package:Bloomee/screens/widgets/window_frame.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -31,10 +30,8 @@ class _PlayerOverlayWrapperState extends State<PlayerOverlayWrapper>
   bool _requested = false;
   bool _preparationScheduled = false;
 
-  /// The player draws behind the desktop title bar only while it fully
-  /// covers the window. Switching relays out the app beneath, which must not
-  /// happen while that app is still visible.
-  bool _immersive = false;
+  // Resume live updates only once the slide has reached the top.
+  bool _playerActive = false;
   Timer? _preparationTimer;
 
   @override
@@ -42,7 +39,7 @@ class _PlayerOverlayWrapperState extends State<PlayerOverlayWrapper>
     super.initState();
     _overlay = context.read<PlayerOverlayCubit>();
     _requested = _overlay.state;
-    _prepared = _rendered = _immersive = _requested;
+    _prepared = _rendered = _playerActive = _requested;
     _animation = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 300),
@@ -88,8 +85,8 @@ class _PlayerOverlayWrapperState extends State<PlayerOverlayWrapper>
     if (status == AnimationStatus.dismissed && !_requested && _rendered) {
       setState(() => _rendered = false);
     }
-    if (status == AnimationStatus.completed && _requested && !_immersive) {
-      setState(() => _immersive = true);
+    if (status == AnimationStatus.completed && _requested && !_playerActive) {
+      setState(() => _playerActive = true);
     }
   }
 
@@ -99,7 +96,7 @@ class _PlayerOverlayWrapperState extends State<PlayerOverlayWrapper>
     setState(() {
       _requested = visible;
       if (visible) _prepared = _rendered = true;
-      if (!visible) _immersive = false;
+      if (!visible) _playerActive = false;
     });
     _animation.duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
@@ -163,23 +160,24 @@ class _PlayerOverlayWrapperState extends State<PlayerOverlayWrapper>
                 child: ExcludeFocus(
                   excluding: !_requested,
                   child: TickerMode(
-                    enabled: _rendered,
+                    // The slide has its own ticker above this subtree.
+                    enabled: _playerActive,
                     child: PlayerViewActivity(
-                      active: _rendered,
-                      child: ImmersiveCaption(
-                        enabled: _immersive,
-                        child: SlideTransition(
-                          position: _slide,
-                          // No full-screen opacity layer. The opaque player
-                          // can be retained and composited as one translated
-                          // layer.
-                          child: SnapshotWidget(
-                            controller: _transitionSnapshot,
-                            mode: SnapshotMode.permissive,
-                            autoresize: true,
-                            child:
-                                const RepaintBoundary(child: AudioPlayerView()),
-                          ),
+                      active: _playerActive,
+                      // Keep the desktop caption outside the slide. Changing
+                      // its inset here resizes both screens after the last
+                      // animation frame and invalidates the prepared layout.
+                      child: SlideTransition(
+                        position: _slide,
+                        // No full-screen opacity layer. The opaque player
+                        // can be retained and composited as one translated
+                        // layer.
+                        child: SnapshotWidget(
+                          controller: _transitionSnapshot,
+                          mode: SnapshotMode.permissive,
+                          autoresize: true,
+                          child:
+                              const RepaintBoundary(child: AudioPlayerView()),
                         ),
                       ),
                     ),

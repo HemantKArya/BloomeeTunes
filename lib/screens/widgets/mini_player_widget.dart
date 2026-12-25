@@ -1,4 +1,3 @@
-import 'dart:math';
 import 'dart:ui';
 
 import 'package:Bloomee/blocs/add_to_playlist/cubit/add_to_playlist_cubit.dart';
@@ -62,11 +61,10 @@ class MiniPlayerCard extends StatefulWidget {
 }
 
 class _MiniPlayerCardState extends State<MiniPlayerCard>
-    with TickerProviderStateMixin {
+    with SingleTickerProviderStateMixin {
   double _dragOffset = 0;
   double _snapStartOffset = 0;
   late final AnimationController _snapController;
-  late final AnimationController _waveController;
 
   static const double _cardHeight = 72;
   static const double _artworkSize = 52;
@@ -79,29 +77,6 @@ class _MiniPlayerCardState extends State<MiniPlayerCard>
       vsync: this,
       duration: const Duration(milliseconds: 300),
     )..addListener(_onSnapTick);
-
-    _waveController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2000),
-    );
-
-    _syncAnimations();
-  }
-
-  @override
-  void didUpdateWidget(covariant MiniPlayerCard oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.state.isPlaying != widget.state.isPlaying) {
-      _syncAnimations();
-    }
-  }
-
-  void _syncAnimations() {
-    if (widget.state.isPlaying) {
-      _waveController.repeat();
-    } else {
-      _waveController.stop();
-    }
   }
 
   void _onSnapTick() {
@@ -119,7 +94,6 @@ class _MiniPlayerCardState extends State<MiniPlayerCard>
     _snapController
       ..removeListener(_onSnapTick)
       ..dispose();
-    _waveController.dispose();
     super.dispose();
   }
 
@@ -192,7 +166,6 @@ class _MiniPlayerCardState extends State<MiniPlayerCard>
                         Expanded(
                           child: _TrackInfo(
                             song: song,
-                            waveController: _waveController,
                             isPlaying: widget.state.isPlaying,
                           ),
                         ),
@@ -340,12 +313,10 @@ class _Artwork extends StatelessWidget {
 
 class _TrackInfo extends StatelessWidget {
   final dynamic song;
-  final AnimationController waveController;
   final bool isPlaying;
 
   const _TrackInfo({
     required this.song,
-    required this.waveController,
     required this.isPlaying,
   });
 
@@ -358,7 +329,7 @@ class _TrackInfo extends StatelessWidget {
         Row(
           children: [
             if (isPlaying) ...[
-              _NowPlayingWave(controller: waveController),
+              const Icon(Icons.equalizer, color: Colors.white, size: 18),
               const SizedBox(width: 7),
             ],
             Expanded(
@@ -393,53 +364,6 @@ class _TrackInfo extends StatelessWidget {
       ],
     );
   }
-}
-
-class _NowPlayingWave extends StatelessWidget {
-  final AnimationController controller;
-  const _NowPlayingWave({required this.controller});
-
-  @override
-  Widget build(BuildContext context) {
-    return RepaintBoundary(
-      child: CustomPaint(
-        size: const Size(18, 14),
-        painter: _WavePainter(animation: controller, color: Colors.white),
-      ),
-    );
-  }
-}
-
-class _WavePainter extends CustomPainter {
-  final Animation<double> animation;
-  final Color color;
-
-  _WavePainter({required this.animation, required this.color})
-      : super(repaint: animation);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = 2.0
-      ..strokeCap = StrokeCap.round
-      ..style = PaintingStyle.stroke;
-    const barCount = 4;
-    final spacing = size.width / barCount;
-    for (int i = 0; i < barCount; i++) {
-      final phase = i * 0.8;
-      final amplitude = size.height * 0.4;
-      final wave = sin((animation.value * 2 * pi) + phase);
-      final barHeight = (amplitude * (wave + 1) / 2) + (size.height * 0.15);
-      final x = (i * spacing) + spacing / 2;
-      canvas.drawLine(Offset(x, (size.height - barHeight) / 2),
-          Offset(x, (size.height + barHeight) / 2), paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_WavePainter oldDelegate) =>
-      oldDelegate.animation != animation || oldDelegate.color != color;
 }
 
 class _PlayPauseButton extends StatelessWidget {
@@ -547,7 +471,8 @@ class _GlowingProgressBar extends StatelessWidget {
       left: 0,
       right: 0,
       height: 3,
-      child: StreamBuilder<ProgressBarStreams>(
+      child: RepaintBoundary(
+          child: StreamBuilder<ProgressBarStreams>(
         stream: PlayerViewActivity.isActive(context)
             ? context.read<BloomeePlayerCubit>().progressStreams
             : null,
@@ -585,8 +510,7 @@ class _GlowingProgressBar extends StatelessWidget {
                     bottom: 0,
                     left: 0,
                     height: 3,
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
+                    child: Container(
                       width: width,
                       decoration: BoxDecoration(
                         borderRadius: const BorderRadius.horizontal(
@@ -604,7 +528,7 @@ class _GlowingProgressBar extends StatelessWidget {
             },
           );
         },
-      ),
+      )),
     );
   }
 }
