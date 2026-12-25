@@ -5,7 +5,6 @@ import 'package:Bloomee/core/models/exported.dart';
 import 'package:Bloomee/services/db/db_provider.dart';
 import 'package:Bloomee/services/db/listening_event.dart';
 import 'package:Bloomee/services/player/player_engine.dart';
-import 'package:isar_community/isar.dart';
 
 /// Counts the time a track is actually playing (not paused or buffering).
 class ListeningTracker {
@@ -41,7 +40,9 @@ class ListeningTracker {
         _lastPosition.inMilliseconds >= length - 3000 &&
         position.inSeconds < 3;
 
-    if (_event != null && (track?.id != _event!.mediaId || restarted)) {
+    if (_event != null && (track?.id != _event!.mediaId ||
+            restarted ||
+            _event!.startedAt.day != DateTime.now().day)) {
       _save();
       _event = null;
     }

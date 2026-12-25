@@ -183,29 +183,31 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   physics: const AlwaysScrollableScrollPhysics(
                       parent: ClampingScrollPhysics()),
                   slivers: [
-  const CustomDiscoverBar(),
-  SliverToBoxAdapter(
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-      child: Card(
-        child: ListTile(
-          leading: const Icon(Icons.bar_chart, size: 30),
-          title: const Text('Bloomee Insights'),
-          subtitle: const Text('Discover your listening statistics'),
-          trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const InsightsScreen(),
-              ),
-            );
-          },
-        ),
-      ),
-    ),
-  ),
-  const SliverToBoxAdapter(child: HomeFeedCard()),
+                    const CustomDiscoverBar(),
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                        child: Card(
+                          child: ListTile(
+                            leading: const Icon(Icons.bar_chart, size: 30),
+                            title: const Text('Bloomee Insights'),
+                            subtitle: const Text(
+                                'Discover your listening statistics'),
+                            trailing:
+                                const Icon(Icons.arrow_forward_ios, size: 16),
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const InsightsScreen(),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SliverToBoxAdapter(child: HomeFeedCard()),
                     SliverToBoxAdapter(child: ChartCarousel(metrics: m)),
                     SliverToBoxAdapter(child: _RecentlyShelf(metrics: m)),
                     SliverToBoxAdapter(

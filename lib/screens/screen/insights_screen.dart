@@ -3,6 +3,10 @@ import 'package:Bloomee/services/db/db_provider.dart';
 import 'package:Bloomee/services/db/dao/history_dao.dart';
 import 'package:Bloomee/services/db/dao/track_dao.dart';
 import 'package:Bloomee/services/db/listening_event.dart';
+import 'package:Bloomee/screens/screen/insights_artists_screen.dart';
+import 'package:Bloomee/screens/screen/insights_data.dart';
+import 'package:Bloomee/screens/screen/insights_songs_screen.dart';
+import 'package:Bloomee/screens/screen/insights_widgets.dart';
 import 'package:isar_community/isar.dart';
 
 class InsightsScreen extends StatefulWidget {
@@ -13,9 +17,150 @@ class InsightsScreen extends StatefulWidget {
 }
 
 class _InsightsScreenState extends State<InsightsScreen> {
-  late Future<_InsightsData> _insights;
+  late Future<InsightsData> _insights;
 
   String _selectedPeriod = 'All Time';
+  DateTime? _specificDate;
+  DateTimeRange? _range;
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  // Local midnight at the start of a timestamp's day.
+  DateTime dayOf(DateTime time) {
+    final local = time.toLocal();
+    return DateTime(local.year, local.month, local.day);
+  }
+
+  // Whether a timestamp falls inside the selected period.
+  bool inPeriod(DateTime time, String period) {
+    final day = dayOf(time);
+    final today = dayOf(DateTime.now());
+
+    switch (period) {
+      case 'Today':
+        return day == today;
+      case 'This Month':
+        return day.year == today.year && day.month == today.month;
+      case 'This Year':
+        return day.year == today.year;
+      case 'Specific Date':
+        return day == _specificDate;
+      case 'Custom Date Range':
+        final range = _range;
+        return range != null &&
+            !day.isBefore(dayOf(range.start)) &&
+            !day.isAfter(dayOf(range.end));
+      default:
+        return true;
+    }
+  }
+
+  void reload() {
+    setState(() {
+      _insights = loadInsights(period: _selectedPeriod);
+    });
+  }
+
+  // Every day that has a recorded play or measured listening time.
+  Future<List<DateTime>> daysWithData() async {
+    final historyDao = HistoryDAO(DBProvider.db, TrackDAO(DBProvider.db));
+    final history = await historyDao.getRawHistory(limit: 0);
+    final isar = await DBProvider.db;
+    final events = await isar.listeningEventDBs.where().findAll();
+
+    return <DateTime>{
+      for (final entry in history) dayOf(entry.playedAt),
+      for (final event in events) dayOf(event.startedAt),
+    }.toList()
+      ..sort();
+  }
+
+  // Handle a dropdown choice. Cancelling a calendar keeps the old filter.
+  Future<void> choosePeriod(String period) async {
+    if (period == 'Specific Date' || period == 'Custom Date Range') {
+      final days = await daysWithData();
+      if (!mounted) return;
+
+      if (days.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No listening history yet.')),
+        );
+        return;
+      }
+
+      final today = dayOf(DateTime.now());
+      final first = days.first;
+      final last = days.last.isAfter(today) ? days.last : today;
+
+      if (period == 'Specific Date') {
+        final available = days.toSet();
+        final picked = await showDatePicker(
+          context: context,
+          firstDate: first,
+          lastDate: last,
+          initialDate:
+              available.contains(_specificDate) ? _specificDate : days.last,
+          selectableDayPredicate: (day) => available.contains(dayOf(day)),
+          helpText: 'Select a listening date',
+          confirmText: 'Apply',
+          cancelText: 'Cancel',
+        );
+        if (picked == null || !mounted) return;
+        _specificDate = dayOf(picked);
+      } else {
+        final previous = _range;
+        final picked = await showDateRangePicker(
+          context: context,
+          firstDate: first,
+          lastDate: last,
+          initialDateRange: previous != null &&
+                  !previous.start.isBefore(first) &&
+                  !previous.end.isAfter(last)
+              ? previous
+              : null,
+          helpText: 'Select start and end dates',
+          saveText: 'Apply',
+          confirmText: 'Apply',
+          cancelText: 'Cancel',
+          errorInvalidRangeText: 'End date cannot be before start date.',
+          builder: (context, child) => Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 460, maxHeight: 620),
+              child: child,
+            ),
+          ),
+        );
+        if (picked == null || !mounted) return;
+        _range = picked;
+      }
+    }
+
+    _selectedPeriod = period;
+    reload();
+  }
+
+  // The selected date or range, in words.
+  String? selectionLabel() {
+    if (_selectedPeriod == 'Specific Date' && _specificDate != null) {
+      final date = _specificDate!;
+      final format = MaterialLocalizations.of(context).formatMediumDate;
+      return '${format(date)}, ${date.year}';
+    }
+
+    if (_selectedPeriod == 'Custom Date Range' && _range != null) {
+      final range = _range!;
+      final format = MaterialLocalizations.of(context).formatMediumDate;
+      return '${format(range.start)}, ${range.start.year} to '
+          '${format(range.end)}, ${range.end.year}';
+    }
+
+    return null;
+  }
 
   @override
   void initState() {
@@ -23,248 +168,79 @@ class _InsightsScreenState extends State<InsightsScreen> {
     _insights = loadInsights();
   }
 
-  // Get the best available artwork URL.
-  String? getArtwork(dynamic artwork) {
-    if (artwork == null) return null;
-
-    final url = artwork.urlHigh ?? artwork.url ?? artwork.urlLow;
-
-    if (url == null || url.toString().trim().isEmpty) {
-      return null;
-    }
-
-    return url.toString();
-  }
-
   // Load listening history and apply selected period.
-  Future<_InsightsData> loadInsights({
-    String period = 'All Time',
-  }) async {
+  Future<InsightsData> loadInsights({String period = 'All Time'}) async {
+    // Read before any await, so the label matches this request.
+    final periodLabel = selectionLabel() ?? period;
     final trackDao = TrackDAO(DBProvider.db);
     final historyDao = HistoryDAO(DBProvider.db, trackDao);
 
     final history = await historyDao.getRawHistory(limit: 0);
 
-    final now = DateTime.now();
-
-    final filteredHistory = history.where((entry) {
-      final playedAt = entry.playedAt;
-
-      switch (period) {
-        case 'This Month':
-          return playedAt.year == now.year && playedAt.month == now.month;
-
-        case 'This Year':
-          return playedAt.year == now.year;
-
-        default:
-          return true;
-      }
-    }).toList();
-
-    final Map<String, _SongStats> songs = {};
-    final Map<String, _ArtistStats> artists = {};
-
-    int totalPlays = 0;
-
-    for (final entry in filteredHistory) {
-      final track = entry.track.value;
-
-      if (track == null) continue;
-
-      totalPlays++;
-
-      final id = track.mediaId;
-      final songImage = getArtwork(track.thumbnail);
-
-      // Count song plays.
-      if (songs.containsKey(id)) {
-        songs[id]!.plays++;
-        songs[id]!.thumbnailUrl ??= songImage;
-      } else {
-        songs[id] = _SongStats(
-          title: track.title,
-          artist: track.artists
-                  ?.map((a) => a.name)
-                  .whereType<String>()
-                  .join(', ') ??
-              'Unknown Artist',
-          thumbnailUrl: songImage,
-          plays: 1,
-        );
-      }
-
-      // Count each artist once per play.
-      final playedArtists = <String>{};
-
-      for (final artist in track.artists ?? []) {
-        final name = artist.name;
-
-        if (name == null || name.trim().isEmpty) {
-          continue;
-        }
-
-        final cleanName = name.trim();
-        final key = cleanName.toLowerCase();
-
-        if (!playedArtists.add(key)) continue;
-
-        final artistImage = getArtwork(artist.thumbnail);
-
-        if (artists.containsKey(key)) {
-          artists[key]!.plays++;
-          artists[key]!.thumbnailUrl ??= artistImage;
-        } else {
-          artists[key] = _ArtistStats(
-            name: cleanName,
-            thumbnailUrl: artistImage,
-            plays: 1,
-          );
-        }
-      }
-    }
-
-    // Sort songs by play count.
-    final topSongs = songs.values.toList()
-      ..sort((a, b) => b.plays.compareTo(a.plays));
-
-    // Sort artists by play count.
-    final topArtists = artists.values.toList()
-      ..sort((a, b) => b.plays.compareTo(a.plays));
+    final filteredHistory =
+        history.where((entry) => inPeriod(entry.playedAt, period)).toList();
 
     // Measured listening time for the same period.
     final isar = await DBProvider.db;
     final events = await isar.listeningEventDBs.where().findAll();
-    final listenedMs = events.where((e) {
-      if (period == 'All Time') return true;
-      if (e.startedAt.year != now.year) return false;
-      return period == 'This Year' || e.startedAt.month == now.month;
-    }).fold<int>(0, (sum, e) => sum + e.listenedMs);
+    final listenedMs = events
+        .where((e) => inPeriod(e.startedAt, period))
+        .fold<int>(0, (sum, e) => sum + e.listenedMs);
 
-    return _InsightsData(
+    return InsightsData.fromHistory(
+      filteredHistory,
+      periodLabel: periodLabel,
       listened: Duration(milliseconds: listenedMs),
-      songs: topSongs.take(10).toList(),
-      artists: topArtists.take(10).toList(),
-      totalPlays: totalPlays,
-      uniqueSongs: songs.length,
-      uniqueArtists: artists.length,
     );
   }
 
-  // Song and artist artwork with fallback icons.
-  Widget artwork(String? url, {bool circular = false}) {
-    final fallback = Container(
-      color: Colors.grey.shade800,
-      alignment: Alignment.center,
-      child: Icon(
-        circular ? Icons.person : Icons.music_note,
-        color: Colors.white70,
-        size: 30,
-      ),
-    );
-
-    Widget image;
-
-    if (url == null || url.isEmpty) {
-      image = fallback;
-    } else {
-      image = Image.network(
-        url,
-        fit: BoxFit.cover,
-        width: 58,
-        height: 58,
-        errorBuilder: (context, error, stackTrace) {
-          return fallback;
-        },
-        loadingBuilder: (context, child, progress) {
-          if (progress == null) return child;
-
-          return Container(
-            color: Colors.grey.shade800,
-            alignment: Alignment.center,
-            child: const SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-              ),
-            ),
-          );
-        },
-      );
-    }
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(circular ? 50 : 10),
-      child: SizedBox(
-        width: 58,
-        height: 58,
-        child: image,
-      ),
-    );
-  }
-
-  // Section headings.
-  Widget sectionTitle(String label, String title) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  // Section heading with an optional See More button.
+  Widget sectionTitle(String title, {VoidCallback? onSeeMore}) {
+    return Row(
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 12,
-            letterSpacing: 2,
-            fontWeight: FontWeight.bold,
-            color: Colors.pinkAccent,
+        Expanded(
+          child: Text(
+            title,
+            style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
           ),
         ),
-        const SizedBox(height: 6),
-        Text(
-          title,
-          style: const TextStyle(
-            fontSize: 23,
-            fontWeight: FontWeight.bold,
+        if (onSeeMore != null)
+          TextButton(
+            onPressed: onSeeMore,
+            style: TextButton.styleFrom(foregroundColor: insightsPink),
+            child: const Text('See More'),
           ),
-        ),
       ],
     );
   }
 
-  // Statistics card.
-  Widget statCard(String title, String value, IconData icon) {
+  // Statistics card with an animated number.
+  Widget statCard(
+    String title,
+    int value,
+    IconData icon, [
+    String Function(int)? format,
+  ]) {
     return Card(
+      color: insightsSurface,
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         child: Row(
           children: [
-            Icon(
-              icon,
-              color: Colors.pinkAccent,
-              size: 30,
-            ),
-            const SizedBox(width: 14),
+            Icon(icon, color: insightsPink, size: 28),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
-                    value,
-                    style: const TextStyle(
-                      fontSize: 25,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
+                  CountUp(value: value, format: format ?? (v) => '$v'),
                   Text(
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: Colors.grey.shade500,
-                      fontSize: 13,
-                    ),
+                    style: TextStyle(color: Colors.grey.shade500, fontSize: 13),
                   ),
                 ],
               ),
@@ -275,190 +251,123 @@ class _InsightsScreenState extends State<InsightsScreen> {
     );
   }
 
-  // Song ranking list.
-  Widget songList(_InsightsData data) {
-    if (data.songs.isEmpty) {
-      return const Text(
-        'No songs played during this period.',
-      );
-    }
+  // Up to three cards, side by side when there is room.
+  Widget topThree(List<Widget> cards, String emptyText) {
+    if (cards.isEmpty) return Text(emptyText);
 
-    return Column(
-      children: List.generate(data.songs.length, (index) {
-        final song = data.songs[index];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = constraints.maxWidth >= 640 ? 3 : 1;
+        final width = ((constraints.maxWidth - 12 * (columns - 1)) / columns)
+            .floorToDouble();
 
-        return Card(
-          margin: const EdgeInsets.only(bottom: 10),
-          child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 5,
-            ),
-            leading: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  width: 25,
-                  child: Text(
-                    '${index + 1}',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 17,
-                    ),
-                  ),
-                ),
-                artwork(song.thumbnailUrl),
-              ],
-            ),
-            title: Text(
-              song.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            subtitle: Text(
-              song.artist,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            trailing: Text(
-              '${song.plays} plays',
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                color: Colors.pinkAccent,
+        return Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            for (var i = 0; i < cards.length; i++)
+              SizedBox(
+                width: width,
+                child: Entrance(delayMs: i * 90, child: cards[i]),
               ),
-            ),
-          ),
+          ],
         );
-      }),
+      },
     );
   }
 
-  // Artist ranking list.
-  Widget artistList(_InsightsData data) {
-    if (data.artists.isEmpty) {
-      return const Text(
-        'No artist information available during this period.',
-      );
-    }
-
-    return Column(
-      children: List.generate(data.artists.length, (index) {
-        final artist = data.artists[index];
-
-        return Card(
-          margin: const EdgeInsets.only(bottom: 10),
-          child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 5,
-            ),
-            leading: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  width: 25,
-                  child: Text(
-                    '${index + 1}',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 17,
-                    ),
-                  ),
-                ),
-                artwork(
-                  artist.thumbnailUrl,
-                  circular: true,
-                ),
-              ],
-            ),
-            title: Text(
-              artist.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            trailing: Text(
-              '${artist.plays} plays',
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                color: Colors.pinkAccent,
-              ),
-            ),
-          ),
-        );
-      }),
+  // Cross-fade when a new filter or refresh delivers new data.
+  Widget fadeOnChange(InsightsData data, Widget child) {
+    return AnimatedSwitcher(
+      duration: MediaQuery.of(context).disableAnimations
+          ? Duration.zero
+          : const Duration(milliseconds: 300),
+      child: KeyedSubtree(key: ObjectKey(data), child: child),
     );
+  }
+
+  void openPage(Widget page) {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => page));
   }
 
   // Listening period dropdown.
   Widget periodFilter() {
-    return Align(
-      alignment: Alignment.centerRight,
-      child: SizedBox(
-        width: 190,
-        child: DropdownButtonFormField<String>(
-          value: _selectedPeriod,
-          isExpanded: true,
-          decoration: const InputDecoration(
-            labelText: 'Listening Period',
-            border: OutlineInputBorder(),
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 8,
+    final label = selectionLabel();
+
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 12,
+      runSpacing: 8,
+      children: [
+        if (label != null)
+          ActionChip(
+            avatar: const Icon(
+              Icons.calendar_month,
+              size: 18,
+              color: Colors.pinkAccent,
+            ),
+            label: Text(label),
+            tooltip: 'Change date',
+            onPressed: () => choosePeriod(_selectedPeriod),
+          )
+        else
+          const SizedBox.shrink(),
+        SizedBox(
+          width: 220,
+          child: InputDecorator(
+            decoration: const InputDecoration(
+              labelText: 'Listening Period',
+              border: OutlineInputBorder(),
+              contentPadding: EdgeInsets.symmetric(horizontal: 12),
+            ),
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                value: _selectedPeriod,
+                isExpanded: true,
+                items: [
+                  for (final period in const [
+                    'All Time',
+                    'Today',
+                    'This Month',
+                    'This Year',
+                    'Specific Date',
+                    'Custom Date Range',
+                  ])
+                    DropdownMenuItem(value: period, child: Text(period)),
+                ],
+                onChanged: (value) {
+                  if (value != null) choosePeriod(value);
+                },
+              ),
             ),
           ),
-          items: const [
-            DropdownMenuItem(
-              value: 'All Time',
-              child: Text('All Time'),
-            ),
-            DropdownMenuItem(
-              value: 'This Month',
-              child: Text('This Month'),
-            ),
-            DropdownMenuItem(
-              value: 'This Year',
-              child: Text('This Year'),
-            ),
-          ],
-          onChanged: (value) {
-            if (value == null) return;
-
-            setState(() {
-              _selectedPeriod = value;
-              _insights = loadInsights(period: value);
-            });
-          },
         ),
-      ),
+      ],
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: insightsBackground,
       appBar: AppBar(
+        backgroundColor: insightsBackground,
         title: const Text('Bloomee Insights'),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: 'Refresh insights',
-            onPressed: () {
-              setState(() {
-                _insights = loadInsights(
-                  period: _selectedPeriod,
-                );
-              });
-            },
+            onPressed: reload,
           ),
         ],
       ),
-      body: FutureBuilder<_InsightsData>(
+      body: FutureBuilder<InsightsData>(
         future: _insights,
         builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+          if (snapshot.connectionState == ConnectionState.waiting &&
+              !snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (snapshot.hasError) {
@@ -474,156 +383,151 @@ class _InsightsScreenState extends State<InsightsScreen> {
           }
 
           if (!snapshot.hasData) {
-            return const Center(
-              child: Text('No insights available.'),
-            );
+            return const Center(child: Text('No insights available.'));
           }
 
           final data = snapshot.data!;
 
-          return Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: 1050,
-              ),
-              child: ListView(
-                padding: const EdgeInsets.all(24),
-                children: [
-                  // Listening overview.
-                  sectionTitle(
-                    'YOUR ACTIVITY',
-                    'Listening Overview',
-                  ),
+          return LayoutBuilder(
+            builder: (context, viewport) {
+              // Centre the content with padding, so the whole width scrolls
+              // and the scrollbar sits at the right edge.
+              final side = viewport.maxWidth > 1050
+                  ? (viewport.maxWidth - 1050) / 2 + 24
+                  : 24.0;
 
-                  const SizedBox(height: 16),
-
-                  // Period filter.
-                  periodFilter(),
-
-                  const SizedBox(height: 18),
-
-                  // Responsive statistics cards.
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final columns = constraints.maxWidth >= 900
-                          ? 4
-                          : constraints.maxWidth >= 420
-                              ? 2
-                              : 1;
-
-                      return GridView.count(
-                        crossAxisCount: columns,
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        crossAxisSpacing: 14,
-                        mainAxisSpacing: 14,
-                        childAspectRatio: 2.6,
-                        children: [
-                          statCard(
-                            'Total Plays',
-                            '${data.totalPlays}',
-                            Icons.play_circle_fill,
+              return ScrollConfiguration(
+                behavior: ScrollConfiguration.of(
+                  context,
+                ).copyWith(scrollbars: false),
+                child: Scrollbar(
+                  controller: _scrollController,
+                  thumbVisibility: true,
+                  trackVisibility: true,
+                  interactive: true,
+                  thickness: 10,
+                  radius: const Radius.circular(5),
+                  child: SingleChildScrollView(
+                    controller: _scrollController,
+                    physics: const AlwaysScrollableScrollPhysics(
+                      parent: ClampingScrollPhysics(),
+                    ),
+                    padding: EdgeInsets.fromLTRB(side, 12, side, 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Entrance(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              sectionTitle('Listening Overview'),
+                              const SizedBox(height: 10),
+                              periodFilter(),
+                            ],
                           ),
-                          statCard(
-                            'Unique Songs',
-                            '${data.uniqueSongs}',
-                            Icons.music_note,
+                        ),
+                        const SizedBox(height: 12),
+                        Entrance(delayMs: 80, child: statsGrid(data)),
+                        const SizedBox(height: 18),
+                        Entrance(
+                          delayMs: 160,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              sectionTitle(
+                                'Top 3 Songs',
+                                onSeeMore: () =>
+                                    openPage(InsightsSongsScreen(data: data)),
+                              ),
+                              const SizedBox(height: 8),
+                              fadeOnChange(
+                                data,
+                                topThree([
+                                  for (final song in data.songs.take(3))
+                                    TopCard(
+                                      rank: song.rank,
+                                      imageUrl: song.imageUrl,
+                                      title: song.title,
+                                      subtitle: song.artist,
+                                      plays: song.plays,
+                                    ),
+                                ], 'No songs played during this period.'),
+                              ),
+                            ],
                           ),
-                          statCard(
-                            'Unique Artists',
-                            '${data.uniqueArtists}',
-                            Icons.mic,
+                        ),
+                        const SizedBox(height: 18),
+                        Entrance(
+                          delayMs: 240,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              sectionTitle(
+                                'Top 3 Artists',
+                                onSeeMore: () =>
+                                    openPage(InsightsArtistsScreen(data: data)),
+                              ),
+                              const SizedBox(height: 8),
+                              fadeOnChange(
+                                data,
+                                topThree([
+                                  for (final artist in data.artists.take(3))
+                                    TopCard(
+                                      rank: artist.rank,
+                                      imageUrl: artist.imageUrl,
+                                      title: artist.name,
+                                      plays: artist.plays,
+                                      circular: true,
+                                    ),
+                                ], 'No artist information for this period.'),
+                              ),
+                            ],
                           ),
-                          statCard(
-                            'Listening Time',
-                            '${data.listened.inHours}h '
-                                '${data.listened.inMinutes % 60}m',
-                            Icons.timer,
-                          ),
-                        ],
-                      );
-                    },
+                        ),
+                      ],
+                    ),
                   ),
-
-                  const SizedBox(height: 32),
-
-                  // Top songs.
-                  sectionTitle(
-                    'YOUR MUSIC',
-                    'Top 10 Most Played Songs',
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  songList(data),
-
-                  const SizedBox(height: 28),
-
-                  // Top artists.
-                  sectionTitle(
-                    'YOUR FAVOURITES',
-                    'Top 10 Artists',
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  artistList(data),
-
-                  const SizedBox(height: 30),
-                ],
-              ),
-            ),
+                ),
+              );
+            },
           );
         },
       ),
     );
   }
-}
 
-// Song statistics.
-class _SongStats {
-  final String title;
-  final String artist;
-  String? thumbnailUrl;
-  int plays;
+  Widget statsGrid(InsightsData data) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = constraints.maxWidth >= 900
+            ? 4
+            : constraints.maxWidth >= 420
+                ? 2
+                : 1;
 
-  _SongStats({
-    required this.title,
-    required this.artist,
-    required this.thumbnailUrl,
-    required this.plays,
-  });
-}
-
-// Artist statistics.
-class _ArtistStats {
-  final String name;
-  String? thumbnailUrl;
-  int plays;
-
-  _ArtistStats({
-    required this.name,
-    required this.thumbnailUrl,
-    required this.plays,
-  });
-}
-
-// Complete Insights data.
-class _InsightsData {
-  final List<_SongStats> songs;
-  final List<_ArtistStats> artists;
-
-  final int totalPlays;
-  final int uniqueSongs;
-  final int uniqueArtists;
-  final Duration listened;
-
-  _InsightsData({
-    required this.songs,
-    required this.artists,
-    required this.totalPlays,
-    required this.uniqueSongs,
-    required this.uniqueArtists,
-    required this.listened,
-  });
+        return GridView(
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
+            mainAxisExtent: 80,
+            crossAxisSpacing: 10,
+            mainAxisSpacing: 10,
+          ),
+          shrinkWrap: true,
+          primary: false,
+          physics: const NeverScrollableScrollPhysics(),
+          children: [
+            statCard('Total Plays', data.totalPlays, Icons.play_circle_fill),
+            statCard('Unique Songs', data.uniqueSongs, Icons.music_note),
+            statCard('Unique Artists', data.uniqueArtists, Icons.mic),
+            statCard(
+              'Listening Time',
+              data.listened.inMinutes,
+              Icons.timer,
+              (m) => '${m ~/ 60}h ${m % 60}m',
+            ),
+          ],
+        );
+      },
+    );
+  }
 }
