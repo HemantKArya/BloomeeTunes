@@ -17,6 +17,7 @@ import 'package:Bloomee/plugins/blocs/plugin/plugin_state.dart';
 import 'package:Bloomee/screens/screen/home/chart_carousel.dart';
 import 'package:Bloomee/screens/screen/home/home_layout.dart';
 import 'package:Bloomee/screens/screen/home/media_shelf.dart';
+import 'package:Bloomee/screens/screen/insights_screen.dart';
 import 'package:Bloomee/screens/screen/home/track_shelf.dart';
 import 'package:Bloomee/screens/screen/home_views/notification_view.dart';
 import 'package:Bloomee/screens/screen/home_views/recents_view.dart';
@@ -183,6 +184,29 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       parent: ClampingScrollPhysics()),
                   slivers: [
                     const CustomDiscoverBar(),
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                        child: Card(
+                          child: ListTile(
+                            leading: const Icon(Icons.bar_chart, size: 30),
+                            title: const Text('Bloomee Insights'),
+                            subtitle: const Text(
+                                'Discover your listening statistics'),
+                            trailing:
+                                const Icon(Icons.arrow_forward_ios, size: 16),
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const InsightsScreen(),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                    ),
                     const SliverToBoxAdapter(child: HomeFeedCard()),
                     SliverToBoxAdapter(child: ChartCarousel(metrics: m)),
                     SliverToBoxAdapter(child: _RecentlyShelf(metrics: m)),
