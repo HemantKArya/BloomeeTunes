@@ -199,7 +199,7 @@ msix_config:
   publisher: CN=D8C27799-3849-4699-88A1-CF0F0D632062
   logo_path: assets/icons/bloomee_new_logo_c.png
   capabilities: internetClient
-  languages: en-us, de-de, es-es, fr-fr, hi-in, ja-jp, ko-kr, pt-br, tr-tr, zh-cn
+  languages: en-us, de-de, es-es, fr-fr, hi-in, ja-jp, ko-kr, pt-br, sv-se, tr-tr, zh-cn
   architecture: x64
   # The Store re-signs the package, so no certificate is needed here.
   store: true
