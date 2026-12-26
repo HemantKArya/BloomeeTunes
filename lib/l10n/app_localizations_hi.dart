@@ -232,12 +232,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsPluginsSubtitle => 'प्लगइन्स इंस्टॉल, लोड और मैनेज करें।';
 
   @override
-  String get settingsUpdates => 'अपडेट्स';
-
-  @override
-  String get settingsUpdatesSubtitle => 'नए अपडेट्स की जाँच करें।';
-
-  @override
   String get settingsDownloads => 'डाउनलोड्स';
 
   @override
@@ -909,9 +903,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get notificationsTitle => 'नोटिफ़िकेशन्स';
-
-  @override
-  String get notificationsEmpty => 'अभी तक कोई नया नोटिफ़िकेशन नहीं है!';
 
   @override
   String get recentsTitle => 'हिस्ट्री';
@@ -2088,4 +2079,393 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get eqPresetCustom => 'कस्टम';
+
+  @override
+  String get lastfmStatusSection => 'स्क्रॉबल स्थिति';
+
+  @override
+  String get lastfmStatusSynced => 'सब कुछ अप टू डेट है';
+
+  @override
+  String get lastfmStatusSending => 'भेजा जा रहा है…';
+
+  @override
+  String lastfmStatusQueued(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count स्क्रॉबल प्रतीक्षा में',
+      one: '1 स्क्रॉबल प्रतीक्षा में',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lastfmStatusRetrying => 'ऑफ़लाइन · जल्द ही दोबारा कोशिश होगी';
+
+  @override
+  String get lastfmStatusAuthPaused => 'रुका हुआ · फिर से साइन इन करें';
+
+  @override
+  String get lastfmStatusOff => 'स्क्रॉबलिंग बंद है';
+
+  @override
+  String get lastfmStatQueued => 'कतार में';
+
+  @override
+  String get lastfmStatLastSent => 'अंतिम बार भेजा';
+
+  @override
+  String get lastfmNever => 'कभी नहीं';
+
+  @override
+  String get lastfmJustNow => 'अभी';
+
+  @override
+  String lastfmMinutesAgo(int n) {
+    return '$n मिनट पहले';
+  }
+
+  @override
+  String lastfmHoursAgo(int n) {
+    return '$n घंटे पहले';
+  }
+
+  @override
+  String lastfmDaysAgo(int n) {
+    return '$n दिन पहले';
+  }
+
+  @override
+  String get lastfmLastTrack => 'अंतिम स्क्रॉबल';
+
+  @override
+  String get lastfmErrorNetwork =>
+      'Last.fm तक नहीं पहुँचा जा सका। आपके स्क्रॉबल सुरक्षित हैं और अपने आप भेजे जाएँगे।';
+
+  @override
+  String get lastfmErrorAuth =>
+      'आपका Last.fm सेशन अब मान्य नहीं है। कुंजियाँ हटाएँ और फिर से प्रमाणित करें।';
+
+  @override
+  String lastfmErrorRejected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Last.fm ने $count स्क्रॉबल अस्वीकार किए और उन्हें हटा दिया गया।',
+      one: 'Last.fm ने 1 स्क्रॉबल अस्वीकार किया और उसे हटा दिया गया।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lastfmSyncNow => 'अभी सिंक करें';
+
+  @override
+  String get lastfmClearQueue => 'कतार साफ़ करें';
+
+  @override
+  String get lastfmQueueCleared => 'स्क्रॉबल कतार साफ़ की गई';
+
+  @override
+  String get settingsDiscord => 'Discord';
+
+  @override
+  String get settingsDiscordSubtitle =>
+      'Rich Presence: दिखाएँ कि आप क्या सुन रहे हैं।';
+
+  @override
+  String get discordTitle => 'Discord';
+
+  @override
+  String get discordEnable => 'Discord पर दिखाएँ';
+
+  @override
+  String get discordEnableSubtitle =>
+      'चल रहा गाना अपनी Discord प्रोफ़ाइल पर साझा करें।';
+
+  @override
+  String get discordStatusIdle => 'साझा करने के लिए तैयार';
+
+  @override
+  String get discordStatusConnecting => 'Discord से कनेक्ट हो रहा है…';
+
+  @override
+  String discordStatusConnected(String name) {
+    return '$name के रूप में कनेक्टेड';
+  }
+
+  @override
+  String get discordStatusConnectedNoUser => 'Discord से कनेक्टेड';
+
+  @override
+  String get discordStatusNotFound => 'Discord नहीं चल रहा';
+
+  @override
+  String get discordStatusError => 'Discord ने कनेक्शन अस्वीकार किया';
+
+  @override
+  String get discordReconnect => 'फिर से कनेक्ट करें';
+
+  @override
+  String get discordSectionPreview => 'पूर्वावलोकन';
+
+  @override
+  String get discordSectionCard => 'रूप';
+
+  @override
+  String get discordSectionPrivacy => 'गोपनीयता';
+
+  @override
+  String get discordPreviewEmpty => 'अपना कार्ड देखने के लिए कोई गाना चलाएँ।';
+
+  @override
+  String get discordKindListening => 'Bloomee सुन रहे हैं';
+
+  @override
+  String get discordWhenPaused => 'रोकने पर';
+
+  @override
+  String get discordPausedKeep => 'दिखाते रहें';
+
+  @override
+  String get discordPausedHideLater => '5 मिनट बाद छिपाएँ';
+
+  @override
+  String get discordPausedHide => 'तुरंत छिपाएँ';
+
+  @override
+  String get discordShowArtwork => 'एल्बम कवर';
+
+  @override
+  String get discordShowArtworkSubtitle => 'प्ले या पॉज़ बैज के साथ कवर।';
+
+  @override
+  String get discordShowProgress => 'समय पट्टी';
+
+  @override
+  String get discordShowProgressSubtitle =>
+      'लाइव प्रगति पट्टी जो सीक के साथ चलती है।';
+
+  @override
+  String get discordShowLinks => 'क्लिक करने योग्य लिंक';
+
+  @override
+  String get discordShowLinksSubtitle =>
+      'गाना, कलाकार और एल्बम अपने पेज खोलते हैं।';
+
+  @override
+  String get discordShareLocal => 'लोकल फ़ाइलें साझा करें';
+
+  @override
+  String get discordShareLocalSubtitle =>
+      'अपनी लोकल लाइब्रेरी के गाने भी दिखाएँ।';
+
+  @override
+  String get discordFooter =>
+      'इस कंप्यूटर पर Discord डेस्कटॉप ऐप चालू होना चाहिए। बदलाव तुरंत लागू होते हैं; Discord लगभग हर 4 सेकंड में एक अपडेट स्वीकार करता है।';
+
+  @override
+  String discordStatusRetry(int seconds) {
+    return '$seconds सेकंड में फिर कोशिश';
+  }
+
+  @override
+  String get discordStatusIdleDetail => 'संगीत चलते ही अपने आप कनेक्ट होगा।';
+
+  @override
+  String get discordPausedKeepSubtitle =>
+      'टाइम बार के बिना पॉज़ बैज दिखाता है।';
+
+  @override
+  String get discordPausedHideLaterSubtitle =>
+      'छोटे विराम में कार्ड रहता है, लंबे में हट जाता है।';
+
+  @override
+  String get discordPausedHideSubtitle => 'रोकते ही हट जाता है।';
+
+  @override
+  String get discordPreviewCaption => 'Discord पर दोस्त आपको ऐसे देखते हैं।';
+
+  @override
+  String get discordStatusText => 'स्टेटस टेक्स्ट';
+
+  @override
+  String get discordStatusTextSubtitle => 'दोस्त आपके नाम के पास क्या देखेंगे।';
+
+  @override
+  String get discordStatusTextApp => 'ऐप का नाम';
+
+  @override
+  String get discordStatusTextArtist => 'कलाकार';
+
+  @override
+  String get discordStatusTextSong => 'गाने का नाम';
+
+  @override
+  String get libraryReorderHint => 'क्रम बदलने के लिए खींचें';
+
+  @override
+  String get libraryReorderHintPinned =>
+      'क्रम बदलने के लिए खींचें। पिन किए गए आइटम ऊपर रहते हैं।';
+
+  @override
+  String get tooltipRemoveFromQueue => 'कतार से हटाएँ';
+
+  @override
+  String get windowMinimize => 'छोटा करें';
+
+  @override
+  String get windowMaximize => 'बड़ा करें';
+
+  @override
+  String get windowRestore => 'पुनर्स्थापित करें';
+
+  @override
+  String get windowClose => 'बंद करें';
+
+  @override
+  String get settingsWindow => 'विंडो और ट्रे';
+
+  @override
+  String get settingsWindowSubtitle =>
+      'बंद करें बटन, ट्रे आइकन और बैकग्राउंड प्लेबैक';
+
+  @override
+  String get windowCloseSection => 'विंडो बंद करने पर';
+
+  @override
+  String get windowCloseTray => 'सिस्टम ट्रे में चलाते रहें';
+
+  @override
+  String get windowCloseTrayMac => 'मेन्यू बार में चलाते रहें';
+
+  @override
+  String get windowCloseTraySubtitle =>
+      'विंडो छिप जाती है और संगीत चलता रहता है। सबसे कम संसाधन लेता है।';
+
+  @override
+  String get windowCloseMinimize => 'विंडो छोटी करें';
+
+  @override
+  String get windowCloseMinimizeSubtitle =>
+      'विंडो टास्कबार में छोटी रहती है और संगीत चलता रहता है।';
+
+  @override
+  String get windowCloseMinimizeSubtitleMac =>
+      'विंडो डॉक में छोटी रहती है और संगीत चलता रहता है।';
+
+  @override
+  String get windowCloseQuit => 'Bloomee बंद करें';
+
+  @override
+  String get windowCloseQuitSubtitle =>
+      'प्लेबैक रोककर ऐप को पूरी तरह बंद कर देता है।';
+
+  @override
+  String get windowTrayUnavailable =>
+      'कोई सिस्टम ट्रे उपलब्ध नहीं है, इसलिए बंद करने पर विंडो छोटी हो जाएगी।';
+
+  @override
+  String get windowTrayMenuSection => 'ट्रे मेन्यू';
+
+  @override
+  String get windowTrayFootnote =>
+      'Bloomee वापस लाने के लिए ट्रे आइकन पर क्लिक करें, या प्लेबैक कंट्रोल के लिए राइट-क्लिक करें।';
+
+  @override
+  String get windowTrayFootnoteMac =>
+      'प्लेबैक कंट्रोल या Bloomee वापस लाने के लिए मेन्यू बार आइकन पर क्लिक करें।';
+
+  @override
+  String get windowTrayFootnoteLinux =>
+      'प्लेबैक कंट्रोल के लिए ट्रे आइकन का मेन्यू खोलें। GNOME पर ट्रे आइकन के लिए AppIndicator एक्सटेंशन चाहिए।';
+
+  @override
+  String get trayNothingPlaying => 'कुछ नहीं चल रहा';
+
+  @override
+  String get trayPlay => 'चलाएँ';
+
+  @override
+  String get trayPause => 'रोकें';
+
+  @override
+  String get trayNext => 'अगला';
+
+  @override
+  String get trayPrevious => 'पिछला';
+
+  @override
+  String get trayShowWindow => 'Bloomee दिखाएँ';
+
+  @override
+  String get trayHideWindow => 'Bloomee छिपाएँ';
+
+  @override
+  String get trayQuit => 'Bloomee बंद करें';
+
+  @override
+  String get feedKindAnnouncement => 'समाचार';
+
+  @override
+  String get feedKindApp => 'नया ऐप';
+
+  @override
+  String get feedKindForm => 'साइन अप';
+
+  @override
+  String get feedKindNotice => 'ज़रूरी';
+
+  @override
+  String get feedKindUpdate => 'अपडेट';
+
+  @override
+  String feedUpdateTitle(String version) {
+    return 'Bloomee $version उपलब्ध है';
+  }
+
+  @override
+  String get feedUpdateBody => 'नया क्या है देखें और डाउनलोड करें।';
+
+  @override
+  String get feedUpdateAction => 'अपडेट देखें';
+
+  @override
+  String get feedOpen => 'खोलें';
+
+  @override
+  String get feedDismiss => 'हटाएँ';
+
+  @override
+  String get feedNew => 'नया';
+
+  @override
+  String get feedDraft => 'ड्राफ़्ट';
+
+  @override
+  String get feedPreview => 'ड्राफ़्ट देखें';
+
+  @override
+  String get feedEmpty => 'आप पूरी तरह अप-टू-डेट हैं';
+
+  @override
+  String get feedEmptySubtitle => 'समाचार, नए ऐप और अपडेट यहाँ दिखेंगे।';
+
+  @override
+  String get settingsNotifications => 'अपडेट और समाचार';
+
+  @override
+  String get settingsNotificationsSubtitle =>
+      'अपडेट सूचनाएँ, समाचार और घोषणाएँ';
+
+  @override
+  String get feedSection => 'समाचार और घोषणाएँ';
+
+  @override
+  String get feedOnHome => 'होम पर दिखाएँ';
+
+  @override
+  String get feedOnHomeSubtitle =>
+      'समाचार और नए ऐप के लिए एक छोटा कार्ड। ज़रूरी सूचनाएँ हमेशा दिखती हैं।';
 }

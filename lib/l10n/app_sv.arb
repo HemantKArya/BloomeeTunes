@@ -108,8 +108,6 @@
   "settingsTitle": "Inställningar",
   "settingsPlugins": "Tillägg",
   "settingsPluginsSubtitle": "Installera, läs in och hantera tillägg.",
-  "settingsUpdates": "Uppdateringar",
-  "settingsUpdatesSubtitle": "Sök efter uppdateringar",
   "settingsDownloads": "Hämtningar",
   "settingsDownloadsSubtitle": "Hämtningsmapp, ljudkvalitet och mer…",
   "settingsLocalTracks": "Lokala låtar",
@@ -413,7 +411,6 @@
   "timerSetTimeError": "Ange en tid",
   "timerStart": "Starta timern",
   "notificationsTitle": "Aviseringar",
-  "notificationsEmpty": "Inga aviseringar ännu",
   "recentsTitle": "Historik",
   "playlistByCreator": "av {creator}",
   "@playlistByCreator": {
@@ -1050,5 +1047,174 @@
   "eqPresetTrebleBoost": "Diskantförstärkning",
   "eqPresetTrebleReducer": "Diskantdämpning",
   "eqPresetVocalBooster": "Sångförstärkning",
-  "eqPresetCustom": "Egen"
+  "eqPresetCustom": "Egen",
+  "lastfmStatusSection": "Skrobblingsstatus",
+  "lastfmStatusSynced": "Allt är synkroniserat",
+  "lastfmStatusSending": "Skickar …",
+  "lastfmStatusQueued": "{count, plural, =1{1 skrobbling väntar} other{{count} skrobblingar väntar}}",
+  "@lastfmStatusQueued": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lastfmStatusRetrying": "Offline · försöker snart igen",
+  "lastfmStatusAuthPaused": "Pausad · logga in igen",
+  "lastfmStatusOff": "Skrobbling är avstängd",
+  "lastfmStatQueued": "I kö",
+  "lastfmStatLastSent": "Skickades senast",
+  "lastfmNever": "Aldrig",
+  "lastfmJustNow": "Just nu",
+  "lastfmMinutesAgo": "för {n} min sedan",
+  "@lastfmMinutesAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "lastfmHoursAgo": "för {n} tim sedan",
+  "@lastfmHoursAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "lastfmDaysAgo": "för {n} dygn sedan",
+  "@lastfmDaysAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "lastfmLastTrack": "Senast skrobblade låt",
+  "lastfmErrorNetwork": "Det gick inte att nå Last.fm. Dina skrobblingar är sparade och skickas automatiskt.",
+  "lastfmErrorAuth": "Din Last.fm-session är inte längre giltig. Ta bort nycklarna och autentisera på nytt.",
+  "lastfmErrorRejected": "{count, plural, =1{Last.fm avvisade 1 skrobbling som därför togs bort.} other{Last.fm avvisade {count} skrobblingar som därför togs bort.}}",
+  "@lastfmErrorRejected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lastfmSyncNow": "Synkronisera nu",
+  "lastfmClearQueue": "Töm kön",
+  "lastfmQueueCleared": "Skrobblingskön har tömts",
+  "settingsDiscord": "Discord",
+  "settingsDiscordSubtitle": "Rich Presence – visa vad du lyssnar på.",
+  "discordTitle": "Discord",
+  "discordEnable": "Visa på Discord",
+  "discordEnableSubtitle": "Visa låten du spelar i din Discord-profil.",
+  "discordStatusIdle": "Redo att dela",
+  "discordStatusConnecting": "Ansluter till Discord …",
+  "discordStatusConnected": "Ansluten som {name}",
+  "@discordStatusConnected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "discordStatusConnectedNoUser": "Ansluten till Discord",
+  "discordStatusNotFound": "Discord körs inte",
+  "discordStatusError": "Discord nekade anslutningen",
+  "discordReconnect": "Anslut igen",
+  "discordSectionPreview": "Förhandsvisning",
+  "discordSectionCard": "Utseende",
+  "discordSectionPrivacy": "Integritet",
+  "discordPreviewEmpty": "Spela en låt för att förhandsgranska kortet.",
+  "discordKindListening": "Lyssnar på Bloomee",
+  "discordWhenPaused": "Vid paus",
+  "discordPausedKeep": "Fortsätt visa",
+  "discordPausedHideLater": "Dölj efter 5 minuter",
+  "discordPausedHide": "Dölj direkt",
+  "discordShowArtwork": "Albumomslag",
+  "discordShowArtworkSubtitle": "Visa omslaget med en symbol för uppspelning eller paus.",
+  "discordShowProgress": "Tidslinje",
+  "discordShowProgressSubtitle": "Visar var du är i låten, även när du spolar.",
+  "discordShowLinks": "Klickbara länkar",
+  "discordShowLinksSubtitle": "Öppna sidan för låten, artisten eller albumet genom att klicka på namnet.",
+  "discordShareLocal": "Dela lokala filer",
+  "discordShareLocalSubtitle": "Visa även låtar från ditt lokala bibliotek.",
+  "discordFooter": "Discords skrivbordsapp måste vara igång på datorn. Ändringar gäller direkt. Discord tar emot ungefär en uppdatering var fjärde sekund.",
+  "discordStatusRetry": "Försöker igen om {seconds} s",
+  "@discordStatusRetry": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "discordStatusIdleDetail": "Ansluter automatiskt när du spelar musik.",
+  "discordPausedKeepSubtitle": "Visar en paussymbol utan tidslinje.",
+  "discordPausedHideLaterSubtitle": "Kortet visas vid korta pauser och döljs vid längre pauser.",
+  "discordPausedHideSubtitle": "Kortet döljs så fort du pausar.",
+  "discordPreviewCaption": "Så här ser dina vänner dig på Discord.",
+  "discordStatusText": "Statustext",
+  "discordStatusTextSubtitle": "Vad vänner ser bredvid ditt namn.",
+  "discordStatusTextApp": "Appnamn",
+  "discordStatusTextArtist": "Artist",
+  "discordStatusTextSong": "Låttitel",
+  "libraryReorderHint": "Dra för att ändra ordningen",
+  "libraryReorderHintPinned": "Dra för att ändra ordningen. Fästa objekt ligger kvar överst.",
+  "tooltipRemoveFromQueue": "Ta bort från kön",
+  "windowMinimize": "Minimera",
+  "windowMaximize": "Maximera",
+  "windowRestore": "Återställ",
+  "windowClose": "Stäng",
+  "settingsWindow": "Fönster och meddelandefält",
+  "settingsWindowSubtitle": "Stängningsknapp, ikon i meddelandefältet och bakgrundsuppspelning",
+  "windowCloseSection": "När du stänger fönstret",
+  "windowCloseTray": "Fortsätt spela i meddelandefältet",
+  "windowCloseTrayMac": "Fortsätt spela i menyraden",
+  "windowCloseTraySubtitle": "Döljer fönstret och låter musiken fortsätta spela. Använder minst resurser.",
+  "windowCloseMinimize": "Minimera fönstret",
+  "windowCloseMinimizeSubtitle": "Musiken fortsätter spela när fönstret minimeras till aktivitetsfältet.",
+  "windowCloseMinimizeSubtitleMac": "Musiken fortsätter spela när fönstret minimeras till Dock.",
+  "windowCloseQuit": "Avsluta Bloomee",
+  "windowCloseQuitSubtitle": "Stoppar uppspelningen och stänger appen helt.",
+  "windowTrayUnavailable": "Det finns inget meddelandefält. Fönstret minimeras därför när du stänger det.",
+  "windowTrayMenuSection": "Meny i meddelandefältet",
+  "windowTrayFootnote": "Klicka på ikonen i meddelandefältet för att visa Bloomee igen. Högerklicka för att styra uppspelningen.",
+  "windowTrayFootnoteMac": "Klicka på ikonen i menyraden för att styra uppspelningen eller visa Bloomee igen.",
+  "windowTrayFootnoteLinux": "Öppna ikonens meny i meddelandefältet för att styra uppspelningen. I GNOME krävs tillägget AppIndicator för att visa ikoner där.",
+  "trayNothingPlaying": "Inget spelas",
+  "trayPlay": "Spela",
+  "trayPause": "Pausa",
+  "trayNext": "Nästa",
+  "trayPrevious": "Föregående",
+  "trayShowWindow": "Visa Bloomee",
+  "trayHideWindow": "Dölj Bloomee",
+  "trayQuit": "Avsluta Bloomee",
+  "feedKindAnnouncement": "Nyheter",
+  "feedKindApp": "Ny app",
+  "feedKindForm": "Anmäl dig",
+  "feedKindNotice": "Viktigt",
+  "feedKindUpdate": "Uppdatering",
+  "feedUpdateTitle": "Bloomee {version} finns nu",
+  "@feedUpdateTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "feedUpdateBody": "Se vad som är nytt och hämta uppdateringen.",
+  "feedUpdateAction": "Visa uppdatering",
+  "feedOpen": "Öppna",
+  "feedDismiss": "Avfärda",
+  "feedNew": "Ny",
+  "feedDraft": "Utkast",
+  "feedPreview": "Förhandsgranska utkast",
+  "feedEmpty": "Inget nytt",
+  "feedEmptySubtitle": "Här visas nyheter, nya appar och uppdateringar.",
+  "settingsNotifications": "Uppdateringar och nyheter",
+  "settingsNotificationsSubtitle": "Aviseringar om uppdateringar, nyheter och meddelanden",
+  "feedSection": "Nyheter och meddelanden",
+  "feedOnHome": "Visa på startsidan",
+  "feedOnHomeSubtitle": "Ett litet kort för nyheter och nya appar. Viktiga meddelanden visas alltid."
 }

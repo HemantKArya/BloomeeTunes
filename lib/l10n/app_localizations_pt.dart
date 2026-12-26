@@ -232,12 +232,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsPluginsSubtitle => 'Instale, ative e gerencie plugins.';
 
   @override
-  String get settingsUpdates => 'Atualizações';
-
-  @override
-  String get settingsUpdatesSubtitle => 'Verifique se há atualizações';
-
-  @override
   String get settingsDownloads => 'Downloads';
 
   @override
@@ -914,9 +908,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get notificationsTitle => 'Notificações';
-
-  @override
-  String get notificationsEmpty => 'Nenhuma notificação ainda';
 
   @override
   String get recentsTitle => 'Histórico';
@@ -2105,4 +2096,396 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get eqPresetCustom => 'Personalizado';
+
+  @override
+  String get lastfmStatusSection => 'Estado do scrobbling';
+
+  @override
+  String get lastfmStatusSynced => 'Tudo em dia';
+
+  @override
+  String get lastfmStatusSending => 'A enviar…';
+
+  @override
+  String lastfmStatusQueued(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count scrobbles em espera',
+      one: '1 scrobble em espera',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lastfmStatusRetrying => 'Sem ligação · nova tentativa em breve';
+
+  @override
+  String get lastfmStatusAuthPaused => 'Em pausa · inicie sessão novamente';
+
+  @override
+  String get lastfmStatusOff => 'O scrobbling está desativado';
+
+  @override
+  String get lastfmStatQueued => 'Em fila';
+
+  @override
+  String get lastfmStatLastSent => 'Último envio';
+
+  @override
+  String get lastfmNever => 'Nunca';
+
+  @override
+  String get lastfmJustNow => 'Agora mesmo';
+
+  @override
+  String lastfmMinutesAgo(int n) {
+    return 'há $n min';
+  }
+
+  @override
+  String lastfmHoursAgo(int n) {
+    return 'há $n h';
+  }
+
+  @override
+  String lastfmDaysAgo(int n) {
+    return 'há $n d';
+  }
+
+  @override
+  String get lastfmLastTrack => 'Último scrobble';
+
+  @override
+  String get lastfmErrorNetwork =>
+      'Não foi possível contactar o Last.fm. Os seus scrobbles estão seguros e serão enviados automaticamente.';
+
+  @override
+  String get lastfmErrorAuth =>
+      'A sua sessão do Last.fm já não é válida. Remova as chaves e autentique-se novamente.';
+
+  @override
+  String lastfmErrorRejected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'O Last.fm rejeitou $count scrobbles e foram descartados.',
+      one: 'O Last.fm rejeitou 1 scrobble e foi descartado.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lastfmSyncNow => 'Sincronizar agora';
+
+  @override
+  String get lastfmClearQueue => 'Limpar fila';
+
+  @override
+  String get lastfmQueueCleared => 'Fila de scrobbles limpa';
+
+  @override
+  String get settingsDiscord => 'Discord';
+
+  @override
+  String get settingsDiscordSubtitle =>
+      'Rich Presence: mostre o que você está ouvindo.';
+
+  @override
+  String get discordTitle => 'Discord';
+
+  @override
+  String get discordEnable => 'Mostrar no Discord';
+
+  @override
+  String get discordEnableSubtitle =>
+      'Compartilhe a música atual no seu perfil do Discord.';
+
+  @override
+  String get discordStatusIdle => 'Pronto para compartilhar';
+
+  @override
+  String get discordStatusConnecting => 'Conectando ao Discord…';
+
+  @override
+  String discordStatusConnected(String name) {
+    return 'Conectado como $name';
+  }
+
+  @override
+  String get discordStatusConnectedNoUser => 'Conectado ao Discord';
+
+  @override
+  String get discordStatusNotFound => 'O Discord não está aberto';
+
+  @override
+  String get discordStatusError => 'O Discord recusou a conexão';
+
+  @override
+  String get discordReconnect => 'Reconectar';
+
+  @override
+  String get discordSectionPreview => 'Prévia';
+
+  @override
+  String get discordSectionCard => 'Aparência';
+
+  @override
+  String get discordSectionPrivacy => 'Privacidade';
+
+  @override
+  String get discordPreviewEmpty => 'Toque uma música para ver seu cartão.';
+
+  @override
+  String get discordKindListening => 'Ouvindo Bloomee';
+
+  @override
+  String get discordWhenPaused => 'Ao pausar';
+
+  @override
+  String get discordPausedKeep => 'Continuar mostrando';
+
+  @override
+  String get discordPausedHideLater => 'Ocultar após 5 minutos';
+
+  @override
+  String get discordPausedHide => 'Ocultar na hora';
+
+  @override
+  String get discordShowArtwork => 'Capa do álbum';
+
+  @override
+  String get discordShowArtworkSubtitle => 'Capa com selo de tocar ou pausar.';
+
+  @override
+  String get discordShowProgress => 'Barra de tempo';
+
+  @override
+  String get discordShowProgressSubtitle =>
+      'Barra de progresso ao vivo que acompanha os avanços.';
+
+  @override
+  String get discordShowLinks => 'Links clicáveis';
+
+  @override
+  String get discordShowLinksSubtitle =>
+      'Música, artista e álbum abrem suas páginas.';
+
+  @override
+  String get discordShareLocal => 'Compartilhar arquivos locais';
+
+  @override
+  String get discordShareLocalSubtitle =>
+      'Também publica músicas da sua biblioteca local.';
+
+  @override
+  String get discordFooter =>
+      'O app do Discord para desktop precisa estar aberto neste computador. As mudanças valem na hora; o Discord aceita cerca de uma atualização a cada 4 segundos.';
+
+  @override
+  String discordStatusRetry(int seconds) {
+    return 'Tentando de novo em $seconds s';
+  }
+
+  @override
+  String get discordStatusIdleDetail =>
+      'Conecta sozinho quando a música tocar.';
+
+  @override
+  String get discordPausedKeepSubtitle =>
+      'Mostra um selo de pausa sem a barra de tempo.';
+
+  @override
+  String get discordPausedHideLaterSubtitle =>
+      'Pausas curtas mantêm o cartão; longas o removem.';
+
+  @override
+  String get discordPausedHideSubtitle => 'Some assim que você pausa.';
+
+  @override
+  String get discordPreviewCaption => 'Como seus amigos veem você no Discord.';
+
+  @override
+  String get discordStatusText => 'Texto de status';
+
+  @override
+  String get discordStatusTextSubtitle =>
+      'O que os amigos veem ao lado do seu nome.';
+
+  @override
+  String get discordStatusTextApp => 'Nome do app';
+
+  @override
+  String get discordStatusTextArtist => 'Artista';
+
+  @override
+  String get discordStatusTextSong => 'Título da música';
+
+  @override
+  String get libraryReorderHint => 'Arraste para reordenar';
+
+  @override
+  String get libraryReorderHintPinned =>
+      'Arraste para reordenar. Itens fixados ficam no topo.';
+
+  @override
+  String get tooltipRemoveFromQueue => 'Remover da fila';
+
+  @override
+  String get windowMinimize => 'Minimizar';
+
+  @override
+  String get windowMaximize => 'Maximizar';
+
+  @override
+  String get windowRestore => 'Restaurar';
+
+  @override
+  String get windowClose => 'Fechar';
+
+  @override
+  String get settingsWindow => 'Janela e bandeja';
+
+  @override
+  String get settingsWindowSubtitle =>
+      'Botão fechar, ícone da bandeja e reprodução em segundo plano';
+
+  @override
+  String get windowCloseSection => 'Ao fechar a janela';
+
+  @override
+  String get windowCloseTray => 'Continuar tocando na bandeja do sistema';
+
+  @override
+  String get windowCloseTrayMac => 'Continuar tocando na barra de menus';
+
+  @override
+  String get windowCloseTraySubtitle =>
+      'Oculta a janela e a música continua. Usa o mínimo de recursos.';
+
+  @override
+  String get windowCloseMinimize => 'Minimizar a janela';
+
+  @override
+  String get windowCloseMinimizeSubtitle =>
+      'Continua tocando com a janela minimizada na barra de tarefas.';
+
+  @override
+  String get windowCloseMinimizeSubtitleMac =>
+      'Continua tocando com a janela minimizada no Dock.';
+
+  @override
+  String get windowCloseQuit => 'Sair do Bloomee';
+
+  @override
+  String get windowCloseQuitSubtitle =>
+      'Para a reprodução e fecha o app por completo.';
+
+  @override
+  String get windowTrayUnavailable =>
+      'Nenhuma bandeja do sistema disponível, então fechar minimiza a janela.';
+
+  @override
+  String get windowTrayMenuSection => 'Menu da bandeja';
+
+  @override
+  String get windowTrayFootnote =>
+      'Clique no ícone da bandeja para voltar ao Bloomee, ou clique com o botão direito para os controles.';
+
+  @override
+  String get windowTrayFootnoteMac =>
+      'Clique no ícone da barra de menus para os controles ou para voltar ao Bloomee.';
+
+  @override
+  String get windowTrayFootnoteLinux =>
+      'Abra o menu do ícone da bandeja para os controles. No GNOME, é preciso a extensão AppIndicator.';
+
+  @override
+  String get trayNothingPlaying => 'Nada tocando';
+
+  @override
+  String get trayPlay => 'Tocar';
+
+  @override
+  String get trayPause => 'Pausar';
+
+  @override
+  String get trayNext => 'Próxima';
+
+  @override
+  String get trayPrevious => 'Anterior';
+
+  @override
+  String get trayShowWindow => 'Mostrar Bloomee';
+
+  @override
+  String get trayHideWindow => 'Ocultar Bloomee';
+
+  @override
+  String get trayQuit => 'Sair do Bloomee';
+
+  @override
+  String get feedKindAnnouncement => 'Novidades';
+
+  @override
+  String get feedKindApp => 'Novo app';
+
+  @override
+  String get feedKindForm => 'Inscreva-se';
+
+  @override
+  String get feedKindNotice => 'Importante';
+
+  @override
+  String get feedKindUpdate => 'Atualização';
+
+  @override
+  String feedUpdateTitle(String version) {
+    return 'Bloomee $version está disponível';
+  }
+
+  @override
+  String get feedUpdateBody => 'Veja as novidades e baixe.';
+
+  @override
+  String get feedUpdateAction => 'Ver atualização';
+
+  @override
+  String get feedOpen => 'Abrir';
+
+  @override
+  String get feedDismiss => 'Dispensar';
+
+  @override
+  String get feedNew => 'Novo';
+
+  @override
+  String get feedDraft => 'Rascunho';
+
+  @override
+  String get feedPreview => 'Ver rascunhos';
+
+  @override
+  String get feedEmpty => 'Você está em dia';
+
+  @override
+  String get feedEmptySubtitle =>
+      'Novidades, novos apps e atualizações aparecerão aqui.';
+
+  @override
+  String get settingsNotifications => 'Atualizações e novidades';
+
+  @override
+  String get settingsNotificationsSubtitle =>
+      'Alertas de atualização, novidades e anúncios';
+
+  @override
+  String get feedSection => 'Novidades e anúncios';
+
+  @override
+  String get feedOnHome => 'Mostrar no Início';
+
+  @override
+  String get feedOnHomeSubtitle =>
+      'Um pequeno cartão para novidades e novos apps. Avisos importantes sempre aparecem.';
 }

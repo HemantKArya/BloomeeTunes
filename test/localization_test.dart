@@ -162,6 +162,19 @@ void main() {
     });
   }
 
+  test('Swedish preserves scrobble counts and status details', () async {
+    final sv = await AppLocalizations.delegate.load(const Locale('sv'));
+    expect(sv.lastfmStatusQueued(1), '1 skrobbling väntar');
+    for (final count in [0, 2, 11]) {
+      expect(sv.lastfmStatusQueued(count), '$count skrobblingar väntar');
+      expect(sv.lastfmErrorRejected(count), contains('$count skrobblingar'));
+    }
+    expect(sv.lastfmErrorRejected(1), contains('1 skrobbling '));
+    expect(sv.discordStatusConnected('Åsa'), contains('Åsa'));
+    expect(sv.discordStatusRetry(8), contains('8'));
+    expect(sv.feedUpdateTitle('3.2.0'), contains('3.2.0'));
+  });
+
   test('Portuguese uses one language option, including older saved regions',
       () {
     final options = buildLanguageOptions();

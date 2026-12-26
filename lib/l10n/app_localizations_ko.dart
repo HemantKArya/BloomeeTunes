@@ -221,12 +221,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsPluginsSubtitle => '플러그인 설치 및 관리';
 
   @override
-  String get settingsUpdates => '업데이트';
-
-  @override
-  String get settingsUpdatesSubtitle => '새 버전 확인';
-
-  @override
   String get settingsDownloads => '다운로드';
 
   @override
@@ -854,9 +848,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get notificationsTitle => '알림';
-
-  @override
-  String get notificationsEmpty => '새로운 알림이 없습니다';
 
   @override
   String get recentsTitle => '감상 기록';
@@ -1965,4 +1956,375 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get eqPresetCustom => '사용자 지정';
+
+  @override
+  String get lastfmStatusSection => '스크로블 상태';
+
+  @override
+  String get lastfmStatusSynced => '모두 최신 상태';
+
+  @override
+  String get lastfmStatusSending => '전송 중…';
+
+  @override
+  String lastfmStatusQueued(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '스크로블 $count개 대기 중',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lastfmStatusRetrying => '오프라인 · 곧 다시 시도합니다';
+
+  @override
+  String get lastfmStatusAuthPaused => '일시 중지됨 · 다시 로그인하세요';
+
+  @override
+  String get lastfmStatusOff => '스크로블이 꺼져 있습니다';
+
+  @override
+  String get lastfmStatQueued => '대기 중';
+
+  @override
+  String get lastfmStatLastSent => '마지막 전송';
+
+  @override
+  String get lastfmNever => '없음';
+
+  @override
+  String get lastfmJustNow => '방금';
+
+  @override
+  String lastfmMinutesAgo(int n) {
+    return '$n분 전';
+  }
+
+  @override
+  String lastfmHoursAgo(int n) {
+    return '$n시간 전';
+  }
+
+  @override
+  String lastfmDaysAgo(int n) {
+    return '$n일 전';
+  }
+
+  @override
+  String get lastfmLastTrack => '마지막 스크로블';
+
+  @override
+  String get lastfmErrorNetwork =>
+      'Last.fm에 연결할 수 없습니다. 스크로블은 안전하게 보관되며 자동으로 전송됩니다.';
+
+  @override
+  String get lastfmErrorAuth => 'Last.fm 세션이 더 이상 유효하지 않습니다. 키를 삭제하고 다시 인증하세요.';
+
+  @override
+  String lastfmErrorRejected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Last.fm이 스크로블 $count개를 거부하여 삭제되었습니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lastfmSyncNow => '지금 동기화';
+
+  @override
+  String get lastfmClearQueue => '대기열 비우기';
+
+  @override
+  String get lastfmQueueCleared => '스크로블 대기열을 비웠습니다';
+
+  @override
+  String get settingsDiscord => 'Discord';
+
+  @override
+  String get settingsDiscordSubtitle => 'Rich Presence: 듣고 있는 음악을 보여 줍니다.';
+
+  @override
+  String get discordTitle => 'Discord';
+
+  @override
+  String get discordEnable => 'Discord에 표시';
+
+  @override
+  String get discordEnableSubtitle => '재생 중인 곡을 Discord 프로필에 공유합니다.';
+
+  @override
+  String get discordStatusIdle => '공유 준비 완료';
+
+  @override
+  String get discordStatusConnecting => 'Discord에 연결 중…';
+
+  @override
+  String discordStatusConnected(String name) {
+    return '$name(으)로 연결됨';
+  }
+
+  @override
+  String get discordStatusConnectedNoUser => 'Discord에 연결됨';
+
+  @override
+  String get discordStatusNotFound => 'Discord가 실행 중이 아닙니다';
+
+  @override
+  String get discordStatusError => 'Discord가 연결을 거부했습니다';
+
+  @override
+  String get discordReconnect => '다시 연결';
+
+  @override
+  String get discordSectionPreview => '미리 보기';
+
+  @override
+  String get discordSectionCard => '모양';
+
+  @override
+  String get discordSectionPrivacy => '개인정보';
+
+  @override
+  String get discordPreviewEmpty => '곡을 재생하면 카드를 미리 볼 수 있습니다.';
+
+  @override
+  String get discordKindListening => 'Bloomee 듣는 중';
+
+  @override
+  String get discordWhenPaused => '일시정지 시';
+
+  @override
+  String get discordPausedKeep => '계속 표시';
+
+  @override
+  String get discordPausedHideLater => '5분 후 숨기기';
+
+  @override
+  String get discordPausedHide => '바로 숨기기';
+
+  @override
+  String get discordShowArtwork => '앨범 아트';
+
+  @override
+  String get discordShowArtworkSubtitle => '재생 또는 일시정지 배지가 있는 커버입니다.';
+
+  @override
+  String get discordShowProgress => '타임 바';
+
+  @override
+  String get discordShowProgressSubtitle => '탐색을 따라가는 실시간 진행 바입니다.';
+
+  @override
+  String get discordShowLinks => '클릭 가능한 링크';
+
+  @override
+  String get discordShowLinksSubtitle => '곡, 아티스트, 앨범이 각 페이지를 엽니다.';
+
+  @override
+  String get discordShareLocal => '로컬 파일 공유';
+
+  @override
+  String get discordShareLocalSubtitle => '로컬 보관함의 곡도 표시합니다.';
+
+  @override
+  String get discordFooter =>
+      '이 컴퓨터에서 Discord 데스크톱 앱이 실행 중이어야 합니다. 변경 사항은 즉시 적용되며, Discord는 약 4초마다 한 번씩 업데이트를 받습니다.';
+
+  @override
+  String discordStatusRetry(int seconds) {
+    return '$seconds초 후 다시 시도';
+  }
+
+  @override
+  String get discordStatusIdleDetail => '음악을 재생하면 자동으로 연결됩니다.';
+
+  @override
+  String get discordPausedKeepSubtitle => '타임 바 없이 일시정지 배지를 표시합니다.';
+
+  @override
+  String get discordPausedHideLaterSubtitle => '잠깐 멈추면 유지되고, 오래 멈추면 사라집니다.';
+
+  @override
+  String get discordPausedHideSubtitle => '일시정지하면 바로 사라집니다.';
+
+  @override
+  String get discordPreviewCaption => 'Discord에서 친구들에게 보이는 모습입니다.';
+
+  @override
+  String get discordStatusText => '상태 텍스트';
+
+  @override
+  String get discordStatusTextSubtitle => '친구들이 이름 옆에서 보게 되는 내용입니다.';
+
+  @override
+  String get discordStatusTextApp => '앱 이름';
+
+  @override
+  String get discordStatusTextArtist => '아티스트';
+
+  @override
+  String get discordStatusTextSong => '곡 제목';
+
+  @override
+  String get libraryReorderHint => '드래그하여 순서 변경';
+
+  @override
+  String get libraryReorderHintPinned => '드래그하여 순서 변경. 고정된 항목은 맨 위에 유지됩니다.';
+
+  @override
+  String get tooltipRemoveFromQueue => '대기열에서 제거';
+
+  @override
+  String get windowMinimize => '최소화';
+
+  @override
+  String get windowMaximize => '최대화';
+
+  @override
+  String get windowRestore => '이전 크기로 복원';
+
+  @override
+  String get windowClose => '닫기';
+
+  @override
+  String get settingsWindow => '창 및 트레이';
+
+  @override
+  String get settingsWindowSubtitle => '닫기 버튼, 트레이 아이콘 및 백그라운드 재생';
+
+  @override
+  String get windowCloseSection => '창을 닫을 때';
+
+  @override
+  String get windowCloseTray => '시스템 트레이에서 계속 재생';
+
+  @override
+  String get windowCloseTrayMac => '메뉴 막대에서 계속 재생';
+
+  @override
+  String get windowCloseTraySubtitle =>
+      '창을 숨기고 음악은 계속 재생됩니다. 리소스를 가장 적게 사용합니다.';
+
+  @override
+  String get windowCloseMinimize => '창 최소화';
+
+  @override
+  String get windowCloseMinimizeSubtitle => '창을 작업 표시줄로 최소화한 채 계속 재생합니다.';
+
+  @override
+  String get windowCloseMinimizeSubtitleMac => '창을 Dock으로 최소화한 채 계속 재생합니다.';
+
+  @override
+  String get windowCloseQuit => 'Bloomee 종료';
+
+  @override
+  String get windowCloseQuitSubtitle => '재생을 멈추고 앱을 완전히 종료합니다.';
+
+  @override
+  String get windowTrayUnavailable => '시스템 트레이를 사용할 수 없어 닫으면 창이 최소화됩니다.';
+
+  @override
+  String get windowTrayMenuSection => '트레이 메뉴';
+
+  @override
+  String get windowTrayFootnote =>
+      '트레이 아이콘을 클릭하면 Bloomee로 돌아가고, 마우스 오른쪽 버튼으로 재생을 제어할 수 있습니다.';
+
+  @override
+  String get windowTrayFootnoteMac =>
+      '메뉴 막대 아이콘을 클릭해 재생을 제어하거나 Bloomee로 돌아갈 수 있습니다.';
+
+  @override
+  String get windowTrayFootnoteLinux =>
+      '트레이 아이콘 메뉴에서 재생을 제어할 수 있습니다. GNOME에서는 AppIndicator 확장이 필요합니다.';
+
+  @override
+  String get trayNothingPlaying => '재생 중인 항목 없음';
+
+  @override
+  String get trayPlay => '재생';
+
+  @override
+  String get trayPause => '일시정지';
+
+  @override
+  String get trayNext => '다음';
+
+  @override
+  String get trayPrevious => '이전';
+
+  @override
+  String get trayShowWindow => 'Bloomee 표시';
+
+  @override
+  String get trayHideWindow => 'Bloomee 숨기기';
+
+  @override
+  String get trayQuit => 'Bloomee 종료';
+
+  @override
+  String get feedKindAnnouncement => '소식';
+
+  @override
+  String get feedKindApp => '새 앱';
+
+  @override
+  String get feedKindForm => '가입하기';
+
+  @override
+  String get feedKindNotice => '중요';
+
+  @override
+  String get feedKindUpdate => '업데이트';
+
+  @override
+  String feedUpdateTitle(String version) {
+    return 'Bloomee $version 버전을 사용할 수 있습니다';
+  }
+
+  @override
+  String get feedUpdateBody => '새로운 기능을 확인하고 다운로드하세요.';
+
+  @override
+  String get feedUpdateAction => '업데이트 보기';
+
+  @override
+  String get feedOpen => '열기';
+
+  @override
+  String get feedDismiss => '닫기';
+
+  @override
+  String get feedNew => '새 소식';
+
+  @override
+  String get feedDraft => '초안';
+
+  @override
+  String get feedPreview => '초안 미리보기';
+
+  @override
+  String get feedEmpty => '모두 확인했습니다';
+
+  @override
+  String get feedEmptySubtitle => '소식, 새 앱, 업데이트가 여기에 표시됩니다.';
+
+  @override
+  String get settingsNotifications => '업데이트 및 소식';
+
+  @override
+  String get settingsNotificationsSubtitle => '업데이트 알림, 소식 및 공지';
+
+  @override
+  String get feedSection => '소식 및 공지';
+
+  @override
+  String get feedOnHome => '홈에 표시';
+
+  @override
+  String get feedOnHomeSubtitle => '소식과 새 앱을 작은 카드로 보여줍니다. 중요한 공지는 항상 표시됩니다.';
 }

@@ -231,12 +231,6 @@ class AppLocalizationsSv extends AppLocalizations {
       'Installera, läs in och hantera tillägg.';
 
   @override
-  String get settingsUpdates => 'Uppdateringar';
-
-  @override
-  String get settingsUpdatesSubtitle => 'Sök efter uppdateringar';
-
-  @override
   String get settingsDownloads => 'Hämtningar';
 
   @override
@@ -907,9 +901,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get notificationsTitle => 'Aviseringar';
-
-  @override
-  String get notificationsEmpty => 'Inga aviseringar ännu';
 
   @override
   String get recentsTitle => 'Historik';
@@ -2084,4 +2075,396 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get eqPresetCustom => 'Egen';
+
+  @override
+  String get lastfmStatusSection => 'Skrobblingsstatus';
+
+  @override
+  String get lastfmStatusSynced => 'Allt är synkroniserat';
+
+  @override
+  String get lastfmStatusSending => 'Skickar …';
+
+  @override
+  String lastfmStatusQueued(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count skrobblingar väntar',
+      one: '1 skrobbling väntar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lastfmStatusRetrying => 'Offline · försöker snart igen';
+
+  @override
+  String get lastfmStatusAuthPaused => 'Pausad · logga in igen';
+
+  @override
+  String get lastfmStatusOff => 'Skrobbling är avstängd';
+
+  @override
+  String get lastfmStatQueued => 'I kö';
+
+  @override
+  String get lastfmStatLastSent => 'Skickades senast';
+
+  @override
+  String get lastfmNever => 'Aldrig';
+
+  @override
+  String get lastfmJustNow => 'Just nu';
+
+  @override
+  String lastfmMinutesAgo(int n) {
+    return 'för $n min sedan';
+  }
+
+  @override
+  String lastfmHoursAgo(int n) {
+    return 'för $n tim sedan';
+  }
+
+  @override
+  String lastfmDaysAgo(int n) {
+    return 'för $n dygn sedan';
+  }
+
+  @override
+  String get lastfmLastTrack => 'Senast skrobblade låt';
+
+  @override
+  String get lastfmErrorNetwork =>
+      'Det gick inte att nå Last.fm. Dina skrobblingar är sparade och skickas automatiskt.';
+
+  @override
+  String get lastfmErrorAuth =>
+      'Din Last.fm-session är inte längre giltig. Ta bort nycklarna och autentisera på nytt.';
+
+  @override
+  String lastfmErrorRejected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Last.fm avvisade $count skrobblingar som därför togs bort.',
+      one: 'Last.fm avvisade 1 skrobbling som därför togs bort.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lastfmSyncNow => 'Synkronisera nu';
+
+  @override
+  String get lastfmClearQueue => 'Töm kön';
+
+  @override
+  String get lastfmQueueCleared => 'Skrobblingskön har tömts';
+
+  @override
+  String get settingsDiscord => 'Discord';
+
+  @override
+  String get settingsDiscordSubtitle =>
+      'Rich Presence – visa vad du lyssnar på.';
+
+  @override
+  String get discordTitle => 'Discord';
+
+  @override
+  String get discordEnable => 'Visa på Discord';
+
+  @override
+  String get discordEnableSubtitle =>
+      'Visa låten du spelar i din Discord-profil.';
+
+  @override
+  String get discordStatusIdle => 'Redo att dela';
+
+  @override
+  String get discordStatusConnecting => 'Ansluter till Discord …';
+
+  @override
+  String discordStatusConnected(String name) {
+    return 'Ansluten som $name';
+  }
+
+  @override
+  String get discordStatusConnectedNoUser => 'Ansluten till Discord';
+
+  @override
+  String get discordStatusNotFound => 'Discord körs inte';
+
+  @override
+  String get discordStatusError => 'Discord nekade anslutningen';
+
+  @override
+  String get discordReconnect => 'Anslut igen';
+
+  @override
+  String get discordSectionPreview => 'Förhandsvisning';
+
+  @override
+  String get discordSectionCard => 'Utseende';
+
+  @override
+  String get discordSectionPrivacy => 'Integritet';
+
+  @override
+  String get discordPreviewEmpty =>
+      'Spela en låt för att förhandsgranska kortet.';
+
+  @override
+  String get discordKindListening => 'Lyssnar på Bloomee';
+
+  @override
+  String get discordWhenPaused => 'Vid paus';
+
+  @override
+  String get discordPausedKeep => 'Fortsätt visa';
+
+  @override
+  String get discordPausedHideLater => 'Dölj efter 5 minuter';
+
+  @override
+  String get discordPausedHide => 'Dölj direkt';
+
+  @override
+  String get discordShowArtwork => 'Albumomslag';
+
+  @override
+  String get discordShowArtworkSubtitle =>
+      'Visa omslaget med en symbol för uppspelning eller paus.';
+
+  @override
+  String get discordShowProgress => 'Tidslinje';
+
+  @override
+  String get discordShowProgressSubtitle =>
+      'Visar var du är i låten, även när du spolar.';
+
+  @override
+  String get discordShowLinks => 'Klickbara länkar';
+
+  @override
+  String get discordShowLinksSubtitle =>
+      'Öppna sidan för låten, artisten eller albumet genom att klicka på namnet.';
+
+  @override
+  String get discordShareLocal => 'Dela lokala filer';
+
+  @override
+  String get discordShareLocalSubtitle =>
+      'Visa även låtar från ditt lokala bibliotek.';
+
+  @override
+  String get discordFooter =>
+      'Discords skrivbordsapp måste vara igång på datorn. Ändringar gäller direkt. Discord tar emot ungefär en uppdatering var fjärde sekund.';
+
+  @override
+  String discordStatusRetry(int seconds) {
+    return 'Försöker igen om $seconds s';
+  }
+
+  @override
+  String get discordStatusIdleDetail =>
+      'Ansluter automatiskt när du spelar musik.';
+
+  @override
+  String get discordPausedKeepSubtitle => 'Visar en paussymbol utan tidslinje.';
+
+  @override
+  String get discordPausedHideLaterSubtitle =>
+      'Kortet visas vid korta pauser och döljs vid längre pauser.';
+
+  @override
+  String get discordPausedHideSubtitle => 'Kortet döljs så fort du pausar.';
+
+  @override
+  String get discordPreviewCaption => 'Så här ser dina vänner dig på Discord.';
+
+  @override
+  String get discordStatusText => 'Statustext';
+
+  @override
+  String get discordStatusTextSubtitle => 'Vad vänner ser bredvid ditt namn.';
+
+  @override
+  String get discordStatusTextApp => 'Appnamn';
+
+  @override
+  String get discordStatusTextArtist => 'Artist';
+
+  @override
+  String get discordStatusTextSong => 'Låttitel';
+
+  @override
+  String get libraryReorderHint => 'Dra för att ändra ordningen';
+
+  @override
+  String get libraryReorderHintPinned =>
+      'Dra för att ändra ordningen. Fästa objekt ligger kvar överst.';
+
+  @override
+  String get tooltipRemoveFromQueue => 'Ta bort från kön';
+
+  @override
+  String get windowMinimize => 'Minimera';
+
+  @override
+  String get windowMaximize => 'Maximera';
+
+  @override
+  String get windowRestore => 'Återställ';
+
+  @override
+  String get windowClose => 'Stäng';
+
+  @override
+  String get settingsWindow => 'Fönster och meddelandefält';
+
+  @override
+  String get settingsWindowSubtitle =>
+      'Stängningsknapp, ikon i meddelandefältet och bakgrundsuppspelning';
+
+  @override
+  String get windowCloseSection => 'När du stänger fönstret';
+
+  @override
+  String get windowCloseTray => 'Fortsätt spela i meddelandefältet';
+
+  @override
+  String get windowCloseTrayMac => 'Fortsätt spela i menyraden';
+
+  @override
+  String get windowCloseTraySubtitle =>
+      'Döljer fönstret och låter musiken fortsätta spela. Använder minst resurser.';
+
+  @override
+  String get windowCloseMinimize => 'Minimera fönstret';
+
+  @override
+  String get windowCloseMinimizeSubtitle =>
+      'Musiken fortsätter spela när fönstret minimeras till aktivitetsfältet.';
+
+  @override
+  String get windowCloseMinimizeSubtitleMac =>
+      'Musiken fortsätter spela när fönstret minimeras till Dock.';
+
+  @override
+  String get windowCloseQuit => 'Avsluta Bloomee';
+
+  @override
+  String get windowCloseQuitSubtitle =>
+      'Stoppar uppspelningen och stänger appen helt.';
+
+  @override
+  String get windowTrayUnavailable =>
+      'Det finns inget meddelandefält. Fönstret minimeras därför när du stänger det.';
+
+  @override
+  String get windowTrayMenuSection => 'Meny i meddelandefältet';
+
+  @override
+  String get windowTrayFootnote =>
+      'Klicka på ikonen i meddelandefältet för att visa Bloomee igen. Högerklicka för att styra uppspelningen.';
+
+  @override
+  String get windowTrayFootnoteMac =>
+      'Klicka på ikonen i menyraden för att styra uppspelningen eller visa Bloomee igen.';
+
+  @override
+  String get windowTrayFootnoteLinux =>
+      'Öppna ikonens meny i meddelandefältet för att styra uppspelningen. I GNOME krävs tillägget AppIndicator för att visa ikoner där.';
+
+  @override
+  String get trayNothingPlaying => 'Inget spelas';
+
+  @override
+  String get trayPlay => 'Spela';
+
+  @override
+  String get trayPause => 'Pausa';
+
+  @override
+  String get trayNext => 'Nästa';
+
+  @override
+  String get trayPrevious => 'Föregående';
+
+  @override
+  String get trayShowWindow => 'Visa Bloomee';
+
+  @override
+  String get trayHideWindow => 'Dölj Bloomee';
+
+  @override
+  String get trayQuit => 'Avsluta Bloomee';
+
+  @override
+  String get feedKindAnnouncement => 'Nyheter';
+
+  @override
+  String get feedKindApp => 'Ny app';
+
+  @override
+  String get feedKindForm => 'Anmäl dig';
+
+  @override
+  String get feedKindNotice => 'Viktigt';
+
+  @override
+  String get feedKindUpdate => 'Uppdatering';
+
+  @override
+  String feedUpdateTitle(String version) {
+    return 'Bloomee $version finns nu';
+  }
+
+  @override
+  String get feedUpdateBody => 'Se vad som är nytt och hämta uppdateringen.';
+
+  @override
+  String get feedUpdateAction => 'Visa uppdatering';
+
+  @override
+  String get feedOpen => 'Öppna';
+
+  @override
+  String get feedDismiss => 'Avfärda';
+
+  @override
+  String get feedNew => 'Ny';
+
+  @override
+  String get feedDraft => 'Utkast';
+
+  @override
+  String get feedPreview => 'Förhandsgranska utkast';
+
+  @override
+  String get feedEmpty => 'Inget nytt';
+
+  @override
+  String get feedEmptySubtitle =>
+      'Här visas nyheter, nya appar och uppdateringar.';
+
+  @override
+  String get settingsNotifications => 'Uppdateringar och nyheter';
+
+  @override
+  String get settingsNotificationsSubtitle =>
+      'Aviseringar om uppdateringar, nyheter och meddelanden';
+
+  @override
+  String get feedSection => 'Nyheter och meddelanden';
+
+  @override
+  String get feedOnHome => 'Visa på startsidan';
+
+  @override
+  String get feedOnHomeSubtitle =>
+      'Ett litet kort för nyheter och nya appar. Viktiga meddelanden visas alltid.';
 }

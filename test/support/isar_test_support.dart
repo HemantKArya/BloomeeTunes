@@ -26,3 +26,18 @@ Future<void> initializeTestIsar() async {
   }
   await Isar.initializeIsarCore(libraries: {Abi.current(): library});
 }
+
+/// Isar keys open instances by name, even across different directories.
+String testDatabaseName(Directory root) =>
+    root.uri.pathSegments.lastWhere((segment) => segment.isNotEmpty);
+
+Future<Directory> createDatabaseTemp(String prefix) async {
+  if (Platform.isLinux) {
+    try {
+      return await Directory('/dev/shm').createTemp(prefix);
+    } on FileSystemException {
+      // Some containers do not mount writable shared memory.
+    }
+  }
+  return Directory.systemTemp.createTemp(prefix);
+}

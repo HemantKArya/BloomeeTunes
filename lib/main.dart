@@ -23,7 +23,6 @@ import 'package:Bloomee/services/db/dao/cache_dao.dart';
 import 'package:Bloomee/services/db/dao/download_dao.dart';
 import 'package:Bloomee/services/db/dao/history_dao.dart';
 import 'package:Bloomee/services/db/dao/lyrics_dao.dart';
-import 'package:Bloomee/services/db/dao/notification_dao.dart';
 import 'package:Bloomee/services/db/dao/library_dao.dart';
 import 'package:Bloomee/services/db/dao/playlist_dao.dart';
 import 'package:Bloomee/services/db/dao/search_history_dao.dart';
@@ -58,7 +57,9 @@ import 'package:media_kit/media_kit.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'blocs/media_player/bloomee_player_cubit.dart';
 import 'package:flutter_displaymode/flutter_displaymode.dart';
+import 'package:Bloomee/services/desktop_window.dart';
 import 'package:Bloomee/services/discord_service.dart';
+import 'package:Bloomee/screens/widgets/window_frame.dart';
 import 'package:Bloomee/screens/widgets/onboarding_overlay.dart';
 import 'package:Bloomee/screens/widgets/plugin_bootstrap_overlay.dart';
 import 'package:Bloomee/services/onboarding_service.dart';
@@ -137,16 +138,18 @@ Future<void> setupPlayerCubit() async {
 Future<void> main(List<String> arguments) async {
   WidgetsFlutterBinding.ensureInitialized();
   GestureBinding.instance.resamplingEnabled = true;
+  await DesktopWindow.initialize();
   try {
     MediaKit.ensureInitialized();
     await bootstrapApp();
     unawaited(setHighRefreshRate());
     await setupPlayerCubit();
-    DiscordService.initialize();
-    runApp(MyApp(initialFiles: arguments));
+    unawaited(DiscordService.initialize());
+    unawaited(DesktopWindow.attach());
+    runApp(WindowFrame(child: MyApp(initialFiles: arguments)));
   } catch (error, stack) {
     debugPrint('Application startup failed: $error\n$stack');
-    runApp(StartupFailureApp(details: '$error'));
+    runApp(WindowFrame(child: StartupFailureApp(details: '$error')));
   }
 }
 
@@ -339,7 +342,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         ),
         BlocProvider(
           create: (context) => NotificationCubit(
-            notificationDao: NotificationDAO(DBProvider.db),
+            settingsDao: SettingsDAO(DBProvider.db),
           ),
           lazy: false,
         ),
@@ -367,6 +370,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             playlistDao: playlistDao,
             libraryDao: LibraryDAO(DBProvider.db),
           ),
+          // Preload so the first Library tab open renders instantly.
+          lazy: false,
         ),
         BlocProvider(
           create: (context) => ContentImportCubit(),
@@ -445,9 +450,13 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             );
           } else {
             return BlocBuilder<SettingsCubit, SettingsState>(
+              // Only the locale is read here; rebuilding the whole app on
+              // every settings write (e.g. picking a search plugin) stutters.
+              buildWhen: (prev, curr) => prev.languageCode != curr.languageCode,
               builder: (context, settingsState) {
                 final locale =
                     localeForLanguageCode(settingsState.languageCode);
+                DesktopWindow.locale = locale;
 
                 return KeyboardShortcutsHandler(
                   child: MaterialApp.router(

@@ -3,13 +3,36 @@ import 'package:Bloomee/screens/widgets/player_overlay_wrapper.dart';
 import 'package:Bloomee/screens/widgets/mini_player_widget.dart';
 import 'package:Bloomee/core/theme/app_theme.dart';
 import 'package:Bloomee/l10n/app_localizations.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_nav_bar/google_nav_bar.dart';
 import 'package:icons_plus/icons_plus.dart';
-import 'package:responsive_framework/responsive_framework.dart';
+
+/// Whether to show the bottom navigation bar (true) or the side rail (false).
+///
+/// Follows Android/Material guidance instead of a raw width cut-off:
+/// - Phones and phablets (shortest side < 600dp, the `sw600dp` qualifier)
+///   always get the bottom bar, in portrait AND landscape, and regardless of
+///   a large "display size"/font-scale setting or foldable cover screens.
+/// - Tablets (shortest side >= 600dp) get the rail.
+/// - Desktop windows have no fixed device class, so they follow width:
+///   below 600dp (Material "compact") they get the bottom bar.
+bool _useBottomNav(BuildContext context) {
+  final size = MediaQuery.sizeOf(context);
+  switch (defaultTargetPlatform) {
+    case TargetPlatform.windows:
+    case TargetPlatform.linux:
+    case TargetPlatform.macOS:
+      return size.width < 600;
+    case TargetPlatform.android:
+    case TargetPlatform.iOS:
+    case TargetPlatform.fuchsia:
+      return size.shortestSide < 600;
+  }
+}
 
 class GlobalFooter extends StatelessWidget {
   const GlobalFooter({super.key, required this.navigationShell});
@@ -17,7 +40,7 @@ class GlobalFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = ResponsiveBreakpoints.of(context).isMobile;
+    final isMobile = _useBottomNav(context);
 
     return PlayerOverlayWrapper(
       child: BackButtonListener(
@@ -64,8 +87,15 @@ class GlobalFooter extends StatelessWidget {
           child: Scaffold(
             backgroundColor: Default_Theme.themeColor,
             drawerScrimColor: Default_Theme.themeColor,
+            // The shell must not resize for the keyboard: its body holds every
+            // tab, so each keyboard frame would relayout all of them. The
+            // active tab handles insets itself (see ShellBranchContainer).
+            resizeToAvoidBottomInset: false,
+            // Tabs switch instantly. A fade/scale transition here wrapped the
+            // whole page in an offscreen layer for every frame of the switch,
+            // which measured at 25-115ms raster frames per tab change.
             body: isMobile
-                ? _AnimatedPageView(navigationShell: navigationShell)
+                ? navigationShell
                 : Row(
                     children: [
                       Padding(
@@ -73,8 +103,7 @@ class GlobalFooter extends StatelessWidget {
                         child: VerticalNavBar(navigationShell: navigationShell),
                       ),
                       Expanded(
-                        child:
-                            _AnimatedPageView(navigationShell: navigationShell),
+                        child: navigationShell,
                       ),
                     ],
                   ),
@@ -131,73 +160,6 @@ class GlobalFooter extends StatelessWidget {
     if (context.mounted) {
       await SystemNavigator.pop();
     }
-  }
-}
-
-class _AnimatedPageView extends StatefulWidget {
-  const _AnimatedPageView({required this.navigationShell});
-  final StatefulNavigationShell navigationShell;
-
-  @override
-  State<_AnimatedPageView> createState() => _AnimatedPageViewState();
-}
-
-class _AnimatedPageViewState extends State<_AnimatedPageView>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _animationController;
-  late final Animation<double> _fadeAnimation;
-  late final Animation<double> _scaleAnimation;
-  int _previousIndex = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _previousIndex = widget.navigationShell.currentIndex;
-
-    _animationController = AnimationController(
-      duration: const Duration(milliseconds: 250),
-      vsync: this,
-    );
-
-    _fadeAnimation = CurvedAnimation(
-      parent: _animationController,
-      curve: Curves.easeOutCubic,
-    );
-
-    _scaleAnimation = Tween<double>(begin: 0.96, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _animationController,
-        curve: Curves.easeOutCubic,
-      ),
-    );
-
-    _animationController.forward();
-  }
-
-  @override
-  void didUpdateWidget(_AnimatedPageView oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.navigationShell.currentIndex != _previousIndex) {
-      _previousIndex = widget.navigationShell.currentIndex;
-      _animationController.forward(from: 0.0);
-    }
-  }
-
-  @override
-  void dispose() {
-    _animationController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return FadeTransition(
-      opacity: _fadeAnimation,
-      child: ScaleTransition(
-        scale: _scaleAnimation,
-        child: widget.navigationShell,
-      ),
-    );
   }
 }
 

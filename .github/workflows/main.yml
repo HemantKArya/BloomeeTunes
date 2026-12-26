@@ -173,6 +173,23 @@ jobs:
       - name: Build Windows App
         run: flutter build windows --release --build-number $env:GITHUB_RUN_NUMBER
 
+      # Unsigned Store package (Partner Center signs it). Built from the
+      # Release folder above, before the exe is renamed for the zip.
+      - name: Package Microsoft Store MSIX
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist -Force | Out-Null
+          dart run msix:create --build-windows false --output-path dist --output-name "bloomee_tunes_store_v$env:VERSION"
+
+      - name: Upload Microsoft Store MSIX
+        uses: actions/upload-artifact@v4
+        with:
+          name: Store-Windows
+          path: dist/*.msix
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+
       - name: Package Windows App
         shell: pwsh
         run: |
@@ -207,7 +224,7 @@ jobs:
       - name: Install Linux Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang cmake git ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev
+          sudo apt-get install -y clang cmake git ninja-build pkg-config libgtk-3-dev libayatana-appindicator3-dev liblzma-dev libstdc++-12-dev
 
       - name: Setup Rust Toolchain
         uses: dtolnay/rust-toolchain@stable
