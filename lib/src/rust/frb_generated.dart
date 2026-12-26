@@ -5360,6 +5360,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 12:
         var var_id = sse_decode_String(deserializer);
         return ContentResolverCommand_GetSegmentsForTrack(id: var_id);
+      case 13:
+        var var_key = sse_decode_String(deserializer);
+        var var_value = sse_decode_String(deserializer);
+        return ContentResolverCommand_SetPluginStorage(key: var_key, value: var_value);
       default:
         throw UnimplementedError('');
     }
@@ -7466,6 +7470,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case ContentResolverCommand_GetSegmentsForTrack(id: final id):
         sse_encode_i_32(12, serializer);
         sse_encode_String(id, serializer);
+      case ContentResolverCommand_SetPluginStorage(key: final key, value: final value):
+        sse_encode_i_32(13, serializer);
+        sse_encode_String(key, serializer);
+        sse_encode_String(value, serializer);
     }
   }
 
