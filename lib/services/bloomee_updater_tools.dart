@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:developer';
+import 'dart:ffi';
 import 'dart:io';
+import 'dart:isolate';
 import 'package:Bloomee/core/constants/setting_keys.dart';
 import 'package:Bloomee/core/utils/app_distribution.dart';
 import 'package:Bloomee/services/db/db_provider.dart';
@@ -54,7 +56,7 @@ bool isUpdateAvailable(
   return false;
 }
 
-Future<Map<String, dynamic>> sourceforgeUpdate(
+Future<Map<String, dynamic>> _sourceforgeUpdate(
     {Duration timeout = const Duration(seconds: 6)}) async {
   String platform = Platform.operatingSystem;
   if (platform != 'linux' && platform != 'android' && platform != 'win') {
@@ -165,9 +167,9 @@ Future<Map<String, dynamic>> sourceforgeUpdate(
   }
 }
 
-Future<Map<String, dynamic>> githubUpdate(
+Future<Map<String, dynamic>> _githubUpdate(
     {Duration timeout = const Duration(seconds: 6)}) async {
-  final url =
+  const url =
       'https://api.github.com/repos/HemantKArya/BloomeeTunes/releases/latest';
   PackageInfo packageInfo = await PackageInfo.fromPlatform();
   try {
@@ -213,58 +215,97 @@ Future<Map<String, dynamic>> githubUpdate(
   }
 }
 
-Future<Map<String, dynamic>>? _sessionCheck;
+// The runner waits on WinRT in an MTA. Never block Flutter's UI isolate.
+bool _hasStoreUpdate() =>
+    DynamicLibrary.executable()
+        .lookupFunction<Int32 Function(), int Function()>(
+            'BloomeeHasStoreUpdate')() ==
+    1;
 
-/// The update check, run once per session and shared by every caller (the
-/// startup dialog, the inbox, the "Check for updates" page). [force] asks
-/// again, e.g. when the user opens that page.
-Future<Map<String, dynamic>> getAppUpdates({bool force = false}) {
-  if (force || _sessionCheck == null) _sessionCheck = _checkForUpdates();
-  return _sessionCheck!;
+Future<String?> _storeUpdateKey() async {
+  if (!await Isolate.run(_hasStoreUpdate)) return null;
+  // StorePackageUpdate identifies the installed package, not the offered
+  // version. Use this only for deduplication, never as a display version.
+  final info = await PackageInfo.fromPlatform();
+  return 'msix:${info.version}+${info.buildNumber}';
+}
+
+final _updates = UpdateSession(AppDistribution.channel, _checkForUpdates);
+
+Future<Map<String, dynamic>> getAppUpdates({bool force = false}) =>
+    _updates.check(force: force);
+
+/// Share a single lookup across startup, inbox and manual checks. Forcing
+/// refresh only bypasses the cache, never the distribution policy.
+class UpdateSession {
+  UpdateSession(this.channel, this._lookup,
+      {Future<String?> Function()? storeCheck})
+      : _storeCheck = storeCheck ?? _storeUpdateKey;
+
+  final Future<String?> Function() _storeCheck;
+
+  final UpdateChannel channel;
+  final Future<Map<String, dynamic>> Function() _lookup;
+  Future<Map<String, dynamic>>? _cached;
+
+  Future<Map<String, dynamic>> check({bool force = false}) {
+    if (force || _cached == null) {
+      _cached = switch (channel) {
+        UpdateChannel.direct => _lookup(),
+        UpdateChannel.microsoftStore => _checkStore(),
+        UpdateChannel.unknownPackage => Future.value({'results': false}),
+      };
+    }
+    return _cached!;
+  }
+
+  Future<Map<String, dynamic>> _checkStore() async {
+    try {
+      final key = await _storeCheck();
+      if (key != null) {
+        return {
+          'results': true,
+          'source': 'store',
+          'promptKey': key,
+          'storeUrl': channel.updatesUrl
+        };
+      }
+    } catch (error) {
+      log('Store check unavailable: $error', name: 'UpdaterTools');
+    }
+    return {'results': false, 'source': 'store'};
+  }
 }
 
 /// Tries GitHub first, then SourceForge; returns a consistent map.
 Future<Map<String, dynamic>> _checkForUpdates() async {
   // Try GitHub first, then SourceForge, produce an `updates` map and attach changelogs.
   Map<String, dynamic> updates;
-  if (AppDistribution.updatesManagedExternally) {
-    // Store installs update through the Store; never point at other builds.
-    final packageInfo = await PackageInfo.fromPlatform();
-    updates = {
-      'results': false,
-      'currVer': packageInfo.version,
-      'currBuild': packageInfo.buildNumber,
-      'newVer': packageInfo.version,
-      'newBuild': packageInfo.buildNumber,
-      'source': 'store',
-    };
-  } else {
+  try {
+    updates = await _githubUpdate();
+  } catch (e) {
+    log('GitHub check failed, trying SourceForge: $e', name: 'UpdaterTools');
     try {
-      updates = await githubUpdate();
-    } catch (e) {
-      log('GitHub check failed, trying SourceForge: $e', name: 'UpdaterTools');
+      updates = await _sourceforgeUpdate();
+    } catch (e2) {
+      log('SourceForge check failed: $e2', name: 'UpdaterTools');
+      // Final fallback: return structured failure map with current info
       try {
-        updates = await sourceforgeUpdate();
-      } catch (e2) {
-        log('SourceForge check failed: $e2', name: 'UpdaterTools');
-        // Final fallback: return structured failure map with current info
-        try {
-          final packageInfo = await PackageInfo.fromPlatform();
-          updates = {
-            'results': false,
-            'error': 'Failed to check remote releases',
-            'currVer': packageInfo.version,
-            'currBuild': packageInfo.buildNumber,
-            'source': 'none',
-          };
-        } catch (e3) {
-          updates = {
-            'results': false,
-            'error':
-                'Failed to check remote releases and failed to read local package info',
-            'source': 'none',
-          };
-        }
+        final packageInfo = await PackageInfo.fromPlatform();
+        updates = {
+          'results': false,
+          'error': 'Failed to check remote releases',
+          'currVer': packageInfo.version,
+          'currBuild': packageInfo.buildNumber,
+          'source': 'none',
+        };
+      } catch (e3) {
+        updates = {
+          'results': false,
+          'error':
+              'Failed to check remote releases and failed to read local package info',
+          'source': 'none',
+        };
       }
     }
   }
@@ -281,7 +322,7 @@ Future<Map<String, dynamic>> _checkForUpdates() async {
 
     if (currVer == newVer &&
         (readChangelogs == null || readChangelogs != currVer)) {
-      final changelogText = await fetchChangelog();
+      final changelogText = await _fetchChangelog();
       updates['changelogs'] = changelogText;
     } else {
       updates['changelogs'] = null;
@@ -298,7 +339,7 @@ Future<Map<String, dynamic>> _checkForUpdates() async {
 
 /// Fetch the project's CHANGELOG.md from the hosted GitHub Pages site.
 /// Returns the changelog text on success, or null on any failure.
-Future<String?> fetchChangelog(
+Future<String?> _fetchChangelog(
     {Duration timeout = const Duration(seconds: 6)}) async {
   const changelogUrl =
       'https://hemantkarya.github.io/BloomeeTunes/CHANGELOG.md';

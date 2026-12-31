@@ -10,8 +10,8 @@ sealed class GlobalEventsState extends Equatable {
 final class GlobalEventsInitial extends GlobalEventsState {}
 
 final class UpdateAvailable extends GlobalEventsState {
-  final String newVersion;
-  final String newBuild;
+  final String? newVersion;
+  final String? newBuild;
   final String downloadUrl;
 
   const UpdateAvailable(

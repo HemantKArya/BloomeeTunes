@@ -1,3 +1,5 @@
+import 'package:Bloomee/core/utils/app_distribution.dart';
+import 'package:Bloomee/screens/screen/home_views/setting_views/setting_shared_widgets.dart';
 import 'package:Bloomee/services/bloomee_updater_tools.dart';
 import 'package:flutter/material.dart';
 import 'package:Bloomee/core/theme/app_theme.dart';
@@ -11,6 +13,15 @@ class CheckUpdateView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    if (AppDistribution.updatesManagedExternally) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.updateCheckTitle)),
+        body: ListView(children: [
+          if (AppDistribution.channel.updatesUrl case final url?)
+            StoreUpdateTile(url: url),
+        ]),
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
@@ -183,6 +194,29 @@ class CheckUpdateView extends StatelessWidget {
           },
         ),
       ),
+    );
+  }
+}
+
+class StoreUpdateTile extends StatelessWidget {
+  const StoreUpdateTile({required this.url, super.key});
+  final String url;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return SettingNavTile(
+      icon: Icons.storefront_rounded,
+      title: l10n.updateCheckForUpdates,
+      subtitle: AppDistribution.channel.storeName!,
+      roundBottom: false,
+      onTap: () => openUpdateUrl(url, () {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(l10n.snackbarCouldNotOpenLink)),
+          );
+        }
+      }),
     );
   }
 }

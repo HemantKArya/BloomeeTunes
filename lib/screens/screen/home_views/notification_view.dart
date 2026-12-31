@@ -1,3 +1,5 @@
+import 'package:Bloomee/core/utils/app_distribution.dart';
+import 'package:Bloomee/utils/url_launcher.dart';
 import 'package:Bloomee/blocs/notification/notification_cubit.dart';
 import 'package:Bloomee/core/theme/app_theme.dart';
 import 'package:Bloomee/l10n/app_localizations.dart';
@@ -69,24 +71,34 @@ class _NotificationViewState extends State<NotificationView> {
       ),
       body: BlocBuilder<NotificationCubit, NotificationState>(
         builder: (context, state) {
+          final storeUrl = AppDistribution.channel.updatesUrl;
           final cards = <Widget>[
             if (state.update case final version?)
               FeedCard(
                 key: const ValueKey(NotificationState.updateKey),
                 style: FeedStyle.update(l10n),
-                title: l10n.feedUpdateTitle(version),
-                body: l10n.feedUpdateBody,
+                title: storeUrl == null
+                    ? l10n.feedUpdateTitle(version)
+                    : l10n.updateNewVersionAvailable,
+                body: AppDistribution.channel.storeName ?? l10n.feedUpdateBody,
                 actionLabel: l10n.feedUpdateAction,
-                external: false,
-                onAction: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const CheckUpdateView()),
-                ),
+                external: storeUrl != null,
+                onAction: storeUrl != null
+                    ? () => openUpdateUrl(storeUrl, () {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                                content: Text(l10n.snackbarCouldNotOpenLink)));
+                          }
+                        })
+                    : () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const CheckUpdateView()),
+                        ),
                 isNew: _newOnOpen.contains(NotificationState.updateKey),
               ),
             for (final item in state.items)
-              FeedCard.item(context, item,
-                  isNew: _newOnOpen.contains(item.id)),
+              FeedCard.item(context, item, isNew: _newOnOpen.contains(item.id)),
           ];
           return RefreshIndicator(
             color: Default_Theme.accentColor2,

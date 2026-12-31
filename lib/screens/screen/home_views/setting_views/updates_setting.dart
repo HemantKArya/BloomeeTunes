@@ -49,25 +49,27 @@ class UpdatesSettings extends StatelessWidget {
         physics: const BouncingScrollPhysics(),
         padding: settingsPagePadding(context),
         children: [
-          // Store installs are updated by the Store.
-          if (!AppDistribution.updatesManagedExternally) ...[
+          if (AppDistribution.channel != UpdateChannel.unknownPackage) ...[
             SettingSectionHeader(label: l10n.updateSettingTitle),
             BlocBuilder<SettingsCubit, SettingsState>(
               buildWhen: (prev, curr) =>
                   prev.autoUpdateNotify != curr.autoUpdateNotify,
               builder: (context, state) => SettingCard(
                 children: [
-                  SettingNavTile(
-                    icon: MingCute.download_3_fill,
-                    title: l10n.updateCheckForUpdates,
-                    subtitle: l10n.updateCheckSubtitle,
-                    roundBottom: false,
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (context) => const CheckUpdateView()),
+                  if (AppDistribution.channel.updatesUrl case final url?)
+                    StoreUpdateTile(url: url)
+                  else
+                    SettingNavTile(
+                      icon: MingCute.download_3_fill,
+                      title: l10n.updateCheckForUpdates,
+                      subtitle: l10n.updateCheckSubtitle,
+                      roundBottom: false,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => const CheckUpdateView()),
+                      ),
                     ),
-                  ),
                   const SettingDivider(),
                   SettingToggleTile(
                     icon: MingCute.notification_fill,

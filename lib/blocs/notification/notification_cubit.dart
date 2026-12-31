@@ -173,7 +173,7 @@ class NotificationCubit extends Cubit<NotificationState> {
 
   static Future<FeedAudience> _thisInstall() async => FeedAudience(
         platform: Platform.operatingSystem,
-        storeBuild: AppDistribution.isPackaged,
+        storeBuild: AppDistribution.updatesManagedExternally,
         appVersion: (await PackageInfo.fromPlatform()).version,
       );
 
@@ -182,7 +182,8 @@ class NotificationCubit extends Cubit<NotificationState> {
     try {
       final updates = await getAppUpdates();
       if (updates['results'] != true) return null;
-      return '${updates['newVer']}+${updates['newBuild']}';
+      return updates['promptKey'] as String? ??
+          '${updates['newVer']}+${updates['newBuild']}';
     } catch (_) {
       return null;
     }

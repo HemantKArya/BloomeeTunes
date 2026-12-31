@@ -10,11 +10,7 @@ import 'package:Bloomee/services/plugin/plugin_event_bus.dart';
 import 'package:Bloomee/src/rust/api/plugin/events.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:url_launcher/url_launcher.dart';
-
-Future<void> openURL(String url) async {
-  launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-}
+import 'package:Bloomee/utils/url_launcher.dart';
 
 class GlobalEventListener extends StatefulWidget {
   final Widget child;
@@ -118,16 +114,21 @@ class _GlobalEventListenerState extends State<GlobalEventListener> {
           case UpdateAvailable:
             final s = state as UpdateAvailable;
             final l10n = AppLocalizations.of(dialogContext)!;
-            log("Update Available: ${s.newVersion}+${s.newBuild}");
+
             showBloomeeDialog(
               context: dialogContext,
               title: l10n.dialogUpdateAvailable,
-              subtitle: l10n.updateAvailableBody(s.newVersion, s.newBuild),
+              subtitle: s.newVersion == null
+                  ? '${l10n.updateNewVersionAvailable}\n\nMicrosoft Store'
+                  : l10n.updateAvailableBody(s.newVersion!, s.newBuild!),
               icon: Icons.system_update_rounded,
               actions: [
                 BloomeeDialogAction.text(l10n.buttonLater),
                 BloomeeDialogAction.filled(l10n.dialogUpdateNow, onPressed: () {
-                  openURL(s.downloadUrl);
+                  openUpdateUrl(
+                      s.downloadUrl,
+                      () => SnackbarService.showMessage(
+                          l10n.snackbarCouldNotOpenLink));
                 }),
               ],
             );

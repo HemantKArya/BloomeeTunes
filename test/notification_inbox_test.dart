@@ -1,3 +1,6 @@
+import 'package:Bloomee/blocs/global_events/global_events_cubit.dart';
+import 'package:Bloomee/core/utils/app_distribution.dart';
+import 'package:Bloomee/services/bloomee_updater_tools.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -47,11 +50,45 @@ const _feed = {
     },
     {'id': 'form', 'kind': 'form', 'home': true, 'title': 'Join the beta'},
     {'id': 'draft', 'draft': true, 'title': 'Not live yet'},
-    {'id': 'android', 'platforms': ['android'], 'title': 'Android only'},
+    {
+      'id': 'android',
+      'platforms': ['android'],
+      'title': 'Android only'
+    },
   ]
 };
 
 void main() {
+  test(
+      'Store popup respects preference, shares lookup and prompts once per installed build',
+      () async {
+    final settings = _Settings();
+    var calls = 0;
+    final session = UpdateSession(
+        UpdateChannel.microsoftStore, () => throw StateError('portable lookup'),
+        storeCheck: () async {
+      calls++;
+      return 'msix:3.2.0+0';
+    });
+    Future<GlobalEventsState> launch() async {
+      final cubit =
+          GlobalEventsCubit(settingsDao: settings, check: session.check);
+      await Future<void>.delayed(Duration.zero);
+      await cubit.close();
+      return cubit.state;
+    }
+
+    settings.bools[SettingKeys.autoUpdateNotify] = false;
+    expect(await launch(), isA<GlobalEventsInitial>());
+    expect(settings.strings[SettingKeys.updatePrompted], isNull);
+    settings.bools[SettingKeys.autoUpdateNotify] = true;
+    final prompt = await launch() as UpdateAvailable;
+    expect(prompt.downloadUrl, 'ms-windows-store://downloadsandupdates');
+    expect(prompt.newVersion, isNull);
+    expect(await launch(), isA<GlobalEventsInitial>());
+    expect(calls, 1);
+  });
+
   late Directory dir;
   late _Settings settings;
   final now = DateTime.utc(2026, 12, 10);
@@ -62,8 +99,7 @@ void main() {
     settings = _Settings()
       // Installed a while ago, so Home may show a card.
       ..strings[SettingKeys.feedMemory] = jsonEncode(
-          FeedMemory(firstRun: now.subtract(const Duration(days: 5)))
-              .toJson());
+          FeedMemory(firstRun: now.subtract(const Duration(days: 5))).toJson());
   });
   tearDown(() async {
     try {
@@ -141,8 +177,8 @@ void main() {
     // Dismiss "Join the beta".
     final card = find.ancestor(
         of: find.text('Join the beta'), matching: find.byType(FeedCard));
-    await tester.tap(
-        find.descendant(of: card, matching: find.byTooltip('Dismiss')));
+    await tester
+        .tap(find.descendant(of: card, matching: find.byTooltip('Dismiss')));
     await tester.pumpAndSettle();
     expect(find.text('Join the beta'), findsNothing);
     expect(

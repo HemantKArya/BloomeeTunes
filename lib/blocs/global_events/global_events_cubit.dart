@@ -11,17 +11,20 @@ part 'global_events_state.dart';
 class GlobalEventsCubit extends Cubit<GlobalEventsState> {
   final SettingsDAO _settingsDao;
 
-  GlobalEventsCubit({required SettingsDAO settingsDao})
+  GlobalEventsCubit(
+      {required SettingsDAO settingsDao,
+      Future<Map<String, dynamic>> Function()? check})
       : _settingsDao = settingsDao,
         super(GlobalEventsInitial()) {
-    checkForUpdates();
+    checkForUpdates(check ?? getAppUpdates);
   }
 
   /// At most one interruption per launch: "What's new" right after an
   /// update, otherwise the update dialog, once per new version. The inbox
   /// keeps listing an available update after that.
-  void checkForUpdates() async {
-    final updates = await getAppUpdates();
+  Future<void> checkForUpdates(
+      Future<Map<String, dynamic>> Function() check) async {
+    final updates = await check();
     if (isClosed) return;
 
     if (updates['changelogs'] != null) {
@@ -34,7 +37,13 @@ class GlobalEventsCubit extends Cubit<GlobalEventsState> {
       return;
     }
 
-    final version = '${updates['newVer']}+${updates['newBuild']}';
+    final store = updates['source'] == 'store';
+    final url = store
+        ? updates['storeUrl'] as String?
+        : 'https://bloomee.sourceforge.io/';
+    if (url == null) return;
+    final version = updates['promptKey'] as String? ??
+        '${updates['newVer']}+${updates['newBuild']}';
     if (await _settingsDao.getSettingStr(SettingKeys.updatePrompted) ==
         version) {
       return;
@@ -45,7 +54,7 @@ class GlobalEventsCubit extends Cubit<GlobalEventsState> {
     emit(UpdateAvailable(
       newVersion: updates['newVer'],
       newBuild: updates['newBuild'],
-      downloadUrl: "https://bloomee.sourceforge.io/",
+      downloadUrl: url,
     ));
   }
 

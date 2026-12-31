@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:developer';
+import 'dart:io';
 
 import 'package:Bloomee/core/constants/setting_keys.dart';
 import 'package:Bloomee/core/di/service_locator.dart';
+import 'package:Bloomee/services/windows_profile_migration.dart';
 import 'package:Bloomee/services/db/dao/settings_dao.dart';
 import 'package:Bloomee/services/local_music_service.dart';
 import 'package:Bloomee/services/plugin_bootstrap_service.dart';
@@ -24,6 +26,16 @@ Future<void> bootstrapApp() async {
 
   final String appDocPath = (await getApplicationDocumentsDirectory()).path;
   final String appSuppPath = (await getApplicationSupportDirectory()).path;
+
+  if (Platform.isWindows) {
+    await migrateWindowsProfile(Directory(appSuppPath));
+    try {
+      await migrateWindowsProfile(await getApplicationCacheDirectory());
+    } on Exception catch (error) {
+      log('Could not import optional Windows cache',
+          error: error, name: 'Bootstrap');
+    }
+  }
 
   // Open DB and schedule maintenance.
   await DBProvider.init(
