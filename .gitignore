@@ -145,3 +145,5 @@ app.*.symbols
 
 
 /assets/*.env
+
+/press-kit/
